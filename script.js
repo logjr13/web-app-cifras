@@ -11,6 +11,8 @@
 const STORAGE_KEY = 'openrealb_web_songs_v2';
 const SETLISTS_STORAGE_KEY = 'openrealb_web_setlists_v1';
 const TEU_REINO_SEED_KEY = 'openrealb_seeded_teu_reino_v1';
+const AUTH_USERS_KEY = 'openrealb_users_v1';
+const AUTH_SESSION_KEY = 'openrealb_session_v1';
 const DEFAULT_SONG_IDS = new Set(['song-autumn-leaves', 'song-blues-e']);
 
 function makeMeasure(chords, opts = {}) {
@@ -170,13 +172,28 @@ const defaultSongs = [
   }
 ];
 
-let songsLibrary = loadSongsFromStorage();
-let setlistsLibrary = loadSetlistsFromStorage();
-let currentSong = songsLibrary[0] || defaultSongs[0];
+let currentUser = null;
+let songsLibrary = [];
+let setlistsLibrary = [];
+let currentSong = defaultSongs[0];
 
-function loadSongsFromStorage() {
+function cloneDefaultSongs() {
+  return JSON.parse(JSON.stringify(defaultSongs));
+}
+
+function getSongsStorageKey(userId = currentUser ? currentUser.id : 'guest') {
+  return !userId || userId === 'guest' ? STORAGE_KEY : `${STORAGE_KEY}_${userId}`;
+}
+
+function getSetlistsStorageKey(userId = currentUser ? currentUser.id : 'guest') {
+  return !userId || userId === 'guest' ? SETLISTS_STORAGE_KEY : `${SETLISTS_STORAGE_KEY}_${userId}`;
+}
+
+function loadSongsFromStorage(userId) {
+  const key = getSongsStorageKey(userId);
+  const seedKey = `${TEU_REINO_SEED_KEY}_${userId || 'guest'}`;
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
+    const saved = localStorage.getItem(key);
     if (saved) {
       const parsed = JSON.parse(saved);
       if (Array.isArray(parsed) && parsed.length > 0) {
@@ -187,21 +204,21 @@ function loadSongsFromStorage() {
         }));
 
         // Garante inclusão automática da cifra "Teu Reino" caso o navegador já tenha dados salvos
-        if (!localStorage.getItem(TEU_REINO_SEED_KEY)) {
+        if (!localStorage.getItem(seedKey)) {
           if (!list.some((s) => s.id === teuReinoSong.id)) {
-            list.unshift(teuReinoSong);
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+            list.unshift(JSON.parse(JSON.stringify(teuReinoSong)));
+            localStorage.setItem(key, JSON.stringify(list));
           }
-          localStorage.setItem(TEU_REINO_SEED_KEY, '1');
+          localStorage.setItem(seedKey, '1');
         }
         return list;
       }
     }
-    localStorage.setItem(TEU_REINO_SEED_KEY, '1');
+    localStorage.setItem(seedKey, '1');
   } catch (err) {
     console.warn('Erro ao carregar do localStorage:', err);
   }
-  return [...defaultSongs];
+  return cloneDefaultSongs();
 }
 
 function saveSongsToStorage(touchSong = false) {
@@ -209,15 +226,16 @@ function saveSongsToStorage(touchSong = false) {
     if (touchSong && currentSong) {
       currentSong.updatedAt = Date.now();
     }
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(songsLibrary));
+    localStorage.setItem(getSongsStorageKey(), JSON.stringify(songsLibrary));
   } catch (err) {
     console.error('Erro ao salvar no localStorage:', err);
   }
 }
 
-function loadSetlistsFromStorage() {
+function loadSetlistsFromStorage(userId) {
+  const key = getSetlistsStorageKey(userId);
   try {
-    const saved = localStorage.getItem(SETLISTS_STORAGE_KEY);
+    const saved = localStorage.getItem(key);
     if (saved) {
       const parsed = JSON.parse(saved);
       if (Array.isArray(parsed)) return parsed;
@@ -236,7 +254,7 @@ function loadSetlistsFromStorage() {
 
 function saveSetlistsToStorage() {
   try {
-    localStorage.setItem(SETLISTS_STORAGE_KEY, JSON.stringify(setlistsLibrary));
+    localStorage.setItem(getSetlistsStorageKey(), JSON.stringify(setlistsLibrary));
   } catch (err) {
     console.error('Erro ao salvar setlists:', err);
   }
@@ -402,6 +420,29 @@ function buildPlaybackOrder(measures, startIndex = 0) {
 // ----------------------------------------------------------------------------
 // 3. REFERÊNCIAS DO DOM
 // ----------------------------------------------------------------------------
+// Página de Login & Cadastro
+const authView = document.getElementById('authView');
+const tabAuthLogin = document.getElementById('tabAuthLogin');
+const tabAuthRegister = document.getElementById('tabAuthRegister');
+const loginForm = document.getElementById('loginForm');
+const loginEmailInput = document.getElementById('loginEmailInput');
+const loginPasswordInput = document.getElementById('loginPasswordInput');
+const btnToggleLoginPwd = document.getElementById('btnToggleLoginPwd');
+const loginRememberCheck = document.getElementById('loginRememberCheck');
+const loginErrorMsg = document.getElementById('loginErrorMsg');
+
+const registerForm = document.getElementById('registerForm');
+const regNameInput = document.getElementById('regNameInput');
+const regEmailInput = document.getElementById('regEmailInput');
+const regPasswordInput = document.getElementById('regPasswordInput');
+const regConfirmInput = document.getElementById('regConfirmInput');
+const registerErrorMsg = document.getElementById('registerErrorMsg');
+const btnGuestLogin = document.getElementById('btnGuestLogin');
+
+const userAvatarBadge = document.getElementById('userAvatarBadge');
+const userGreeting = document.getElementById('userGreeting');
+const btnLogout = document.getElementById('btnLogout');
+
 // Página Inicial (Minhas cifras & Setlists)
 const homeView = document.getElementById('homeView');
 const songView = document.getElementById('songView');
@@ -1799,6 +1840,7 @@ function showHomeView() {
   closeYoutubePlayer();
   closeSetlistPopover();
 
+  authView.classList.add('hidden');
   homeView.classList.remove('hidden');
   songView.classList.add('hidden');
   controlsBar.classList.add('hidden');
@@ -1809,6 +1851,7 @@ function showHomeView() {
 }
 
 function openSongView(songId, startInEditMode = false) {
+  authView.classList.add('hidden');
   homeView.classList.add('hidden');
   songView.classList.remove('hidden');
   controlsBar.classList.remove('hidden');
@@ -2184,5 +2227,246 @@ setlistQuickCreateForm.addEventListener('submit', (e) => {
   renderSetlistPopover();
 });
 
-// Inicialização: abre na Página Inicial ("Minhas cifras")
-showHomeView();
+// ----------------------------------------------------------------------------
+// 12. SISTEMA DE AUTENTICAÇÃO (LOGIN, CADASTRO, CONVIDADO E SESSÃO)
+// ----------------------------------------------------------------------------
+function loadUsersFromStorage() {
+  try {
+    const raw = localStorage.getItem(AUTH_USERS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch (err) {
+    console.warn('Erro ao ler usuários:', err);
+  }
+  return [];
+}
+
+function saveUsersToStorage(users) {
+  try {
+    localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(users));
+  } catch (err) {
+    console.error('Erro ao salvar usuários:', err);
+  }
+}
+
+async function hashPassword(password) {
+  try {
+    if (window.crypto && window.crypto.subtle) {
+      const encoded = new TextEncoder().encode(password);
+      const buf = await window.crypto.subtle.digest('SHA-256', encoded);
+      return Array.from(new Uint8Array(buf))
+        .map((b) => b.toString(16).padStart(2, '0'))
+        .join('');
+    }
+  } catch (_) {
+    // Fallback para ambientes sem crypto.subtle
+  }
+  let hash = 0;
+  for (let i = 0; i < password.length; i++) {
+    hash = ((hash << 5) - hash + password.charCodeAt(i)) | 0;
+  }
+  return 'fb_' + Math.abs(hash).toString(16);
+}
+
+function getStoredSession() {
+  try {
+    const local = localStorage.getItem(AUTH_SESSION_KEY);
+    if (local) return JSON.parse(local);
+    const sess = sessionStorage.getItem(AUTH_SESSION_KEY);
+    if (sess) return JSON.parse(sess);
+  } catch (_) {
+    return null;
+  }
+  return null;
+}
+
+function saveSession(user, remember) {
+  const payload = JSON.stringify({
+    id: user.id,
+    name: user.name,
+    email: user.email || '',
+    isGuest: Boolean(user.isGuest)
+  });
+  localStorage.removeItem(AUTH_SESSION_KEY);
+  sessionStorage.removeItem(AUTH_SESSION_KEY);
+  if (remember) {
+    localStorage.setItem(AUTH_SESSION_KEY, payload);
+  } else {
+    sessionStorage.setItem(AUTH_SESSION_KEY, payload);
+  }
+}
+
+function clearSession() {
+  localStorage.removeItem(AUTH_SESSION_KEY);
+  sessionStorage.removeItem(AUTH_SESSION_KEY);
+}
+
+function showAuthError(el, msg) {
+  if (!msg) {
+    el.textContent = '';
+    el.classList.add('hidden');
+  } else {
+    el.textContent = msg;
+    el.classList.remove('hidden');
+  }
+}
+
+function switchAuthTab(mode) {
+  const isLogin = mode === 'login';
+  tabAuthLogin.classList.toggle('active', isLogin);
+  tabAuthRegister.classList.toggle('active', !isLogin);
+  loginForm.classList.toggle('hidden', !isLogin);
+  registerForm.classList.toggle('hidden', isLogin);
+  showAuthError(loginErrorMsg, '');
+  showAuthError(registerErrorMsg, '');
+}
+
+function showAuthView() {
+  if (isPlaying) stopPlayback(false);
+  if (isEditMode) exitEditMode();
+  closeYoutubePlayer();
+  closeSetlistPopover();
+
+  authView.classList.remove('hidden');
+  homeView.classList.add('hidden');
+  songView.classList.add('hidden');
+  controlsBar.classList.add('hidden');
+  document.body.classList.add('is-home');
+
+  loginPasswordInput.value = '';
+  regPasswordInput.value = '';
+  regConfirmInput.value = '';
+  showAuthError(loginErrorMsg, '');
+  showAuthError(registerErrorMsg, '');
+  switchAuthTab('login');
+}
+
+function applyUserSession(user, remember = true) {
+  currentUser = user;
+  saveSession(user, remember);
+
+  songsLibrary = loadSongsFromStorage(user.id);
+  setlistsLibrary = loadSetlistsFromStorage(user.id);
+  currentSong = songsLibrary[0] || cloneDefaultSongs()[0];
+  setBpm(currentSong.bpm || 120);
+
+  const displayName = (user.name || 'Convidado').trim();
+  userAvatarBadge.textContent = displayName.charAt(0).toUpperCase() || 'C';
+  userGreeting.textContent = user.isGuest ? 'Convidado' : `Olá, ${displayName}`;
+
+  showHomeView();
+}
+
+function logoutUser() {
+  clearSession();
+  currentUser = null;
+  showAuthView();
+}
+
+tabAuthLogin.addEventListener('click', () => switchAuthTab('login'));
+tabAuthRegister.addEventListener('click', () => switchAuthTab('register'));
+
+btnToggleLoginPwd.addEventListener('click', () => {
+  const isPwd = loginPasswordInput.type === 'password';
+  loginPasswordInput.type = isPwd ? 'text' : 'password';
+  btnToggleLoginPwd.textContent = isPwd ? 'Ocultar' : 'Mostrar';
+});
+
+loginForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  showAuthError(loginErrorMsg, '');
+
+  const identifier = loginEmailInput.value.trim().toLowerCase();
+  const password = loginPasswordInput.value;
+  if (!identifier || !password) {
+    showAuthError(loginErrorMsg, 'Preencha e-mail/usuário e senha.');
+    return;
+  }
+
+  const users = loadUsersFromStorage();
+  const user = users.find(
+    (u) => u.email.toLowerCase() === identifier || u.name.toLowerCase() === identifier
+  );
+  if (!user) {
+    showAuthError(loginErrorMsg, 'Conta não encontrada. Verifique os dados ou crie uma conta.');
+    return;
+  }
+
+  const pwdHash = await hashPassword(password);
+  if (pwdHash !== user.passwordHash) {
+    showAuthError(loginErrorMsg, 'Senha incorreta.');
+    loginPasswordInput.focus();
+    return;
+  }
+
+  applyUserSession(
+    { id: user.id, name: user.name, email: user.email, isGuest: false },
+    loginRememberCheck.checked
+  );
+});
+
+registerForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  showAuthError(registerErrorMsg, '');
+
+  const name = regNameInput.value.trim();
+  const email = regEmailInput.value.trim().toLowerCase();
+  const password = regPasswordInput.value;
+  const confirmPwd = regConfirmInput.value;
+
+  if (!name || !email) {
+    showAuthError(registerErrorMsg, 'Informe seu nome e e-mail ou usuário.');
+    return;
+  }
+  if (password.length < 4) {
+    showAuthError(registerErrorMsg, 'A senha deve ter pelo menos 4 caracteres.');
+    return;
+  }
+  if (password !== confirmPwd) {
+    showAuthError(registerErrorMsg, 'As senhas não coincidem.');
+    regConfirmInput.focus();
+    return;
+  }
+
+  const users = loadUsersFromStorage();
+  if (users.some((u) => u.email.toLowerCase() === email)) {
+    showAuthError(registerErrorMsg, 'Já existe uma conta cadastrada com esse e-mail/usuário.');
+    return;
+  }
+
+  const passwordHash = await hashPassword(password);
+  const newUser = {
+    id: 'user_' + Date.now(),
+    name,
+    email,
+    passwordHash,
+    createdAt: Date.now()
+  };
+
+  users.push(newUser);
+  saveUsersToStorage(users);
+
+  // Inicia a nova conta já com as cifras padrão salvas
+  localStorage.setItem(getSongsStorageKey(newUser.id), JSON.stringify(cloneDefaultSongs()));
+  applyUserSession({ id: newUser.id, name: newUser.name, email: newUser.email, isGuest: false }, true);
+});
+
+btnGuestLogin.addEventListener('click', () => {
+  applyUserSession({ id: 'guest', name: 'Convidado', email: '', isGuest: true }, true);
+});
+
+btnLogout.addEventListener('click', logoutUser);
+
+// Inicialização: verifica sessão ativa; se não houver, exibe a página de login
+function initApp() {
+  const existingSession = getStoredSession();
+  if (existingSession && existingSession.id) {
+    applyUserSession(existingSession, Boolean(localStorage.getItem(AUTH_SESSION_KEY)));
+  } else {
+    showAuthView();
+  }
+}
+
+initApp();

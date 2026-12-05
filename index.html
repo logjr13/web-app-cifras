@@ -12,13 +12,106 @@
 <body>
   <div class="app-container">
     <!-- ====================================================================
+         PÁGINA DE LOGIN E CADASTRO
+         ==================================================================== -->
+    <section id="authView" class="auth-view" aria-label="Autenticação">
+      <div class="auth-card">
+        <div class="auth-brand">
+          <span class="auth-logo" aria-hidden="true">𝄞</span>
+          <h1 class="auth-title">Cifras em Grade</h1>
+          <p class="auth-subtitle">Caderno de cifras, metrônomo e setlists</p>
+        </div>
+
+        <nav class="auth-tabs" aria-label="Entrar ou criar conta">
+          <button id="tabAuthLogin" class="auth-tab active" type="button">Entrar</button>
+          <button id="tabAuthRegister" class="auth-tab" type="button">Criar conta</button>
+        </nav>
+
+        <!-- Formulário de Login -->
+        <form id="loginForm" class="auth-form">
+          <div class="auth-field">
+            <label for="loginEmailInput">E-mail ou usuário</label>
+            <input id="loginEmailInput" type="text" required autocomplete="username"
+              placeholder="seu@email.com">
+          </div>
+
+          <div class="auth-field">
+            <label for="loginPasswordInput">Senha</label>
+            <div class="auth-pwd-wrap">
+              <input id="loginPasswordInput" type="password" required autocomplete="current-password"
+                placeholder="Sua senha">
+              <button id="btnToggleLoginPwd" class="auth-pwd-toggle" type="button"
+                aria-label="Mostrar ou ocultar senha">Mostrar</button>
+            </div>
+          </div>
+
+          <label class="auth-remember">
+            <input id="loginRememberCheck" type="checkbox" checked>
+            <span>Manter conectado neste navegador</span>
+          </label>
+
+          <div id="loginErrorMsg" class="auth-error hidden" role="alert"></div>
+
+          <button class="btn btn-accent auth-submit-btn" type="submit">Entrar</button>
+        </form>
+
+        <!-- Formulário de Cadastro -->
+        <form id="registerForm" class="auth-form hidden">
+          <div class="auth-field">
+            <label for="regNameInput">Nome</label>
+            <input id="regNameInput" type="text" required autocomplete="name" placeholder="Seu nome">
+          </div>
+
+          <div class="auth-field">
+            <label for="regEmailInput">E-mail ou usuário</label>
+            <input id="regEmailInput" type="text" required autocomplete="email" placeholder="seu@email.com">
+          </div>
+
+          <div class="auth-field">
+            <label for="regPasswordInput">Senha</label>
+            <input id="regPasswordInput" type="password" required minlength="4" autocomplete="new-password"
+              placeholder="Mínimo 4 caracteres">
+          </div>
+
+          <div class="auth-field">
+            <label for="regConfirmInput">Confirmar senha</label>
+            <input id="regConfirmInput" type="password" required minlength="4" autocomplete="new-password"
+              placeholder="Repita a senha">
+          </div>
+
+          <div id="registerErrorMsg" class="auth-error hidden" role="alert"></div>
+
+          <button class="btn btn-accent auth-submit-btn" type="submit">Criar conta e entrar</button>
+        </form>
+
+        <div class="auth-divider"><span>ou</span></div>
+
+        <button id="btnGuestLogin" class="btn btn-outline auth-guest-btn" type="button">
+          Continuar como convidado
+        </button>
+
+        <p class="auth-footer-note">
+          As contas e cifras ficam salvas localmente neste navegador.
+        </p>
+      </div>
+    </section>
+
+    <!-- ====================================================================
          PÁGINA INICIAL (MINHAS CIFRAS & SETLISTS)
          ==================================================================== -->
-    <section id="homeView" class="home-view" aria-label="Página inicial de cifras">
-      <nav class="home-tabs" aria-label="Seções da biblioteca">
-        <button id="tabMySongs" class="home-tab active" type="button">Minhas cifras</button>
-        <button id="tabSetlists" class="home-tab" type="button">Setlists</button>
-      </nav>
+    <section id="homeView" class="home-view hidden" aria-label="Página inicial de cifras">
+      <div class="home-top-bar">
+        <nav class="home-tabs" aria-label="Seções da biblioteca">
+          <button id="tabMySongs" class="home-tab active" type="button">Minhas cifras</button>
+          <button id="tabSetlists" class="home-tab" type="button">Setlists</button>
+        </nav>
+
+        <div class="home-user-bar">
+          <span id="userAvatarBadge" class="user-avatar-badge" aria-hidden="true">U</span>
+          <span id="userGreeting" class="user-greeting">Convidado</span>
+          <button id="btnLogout" class="btn btn-outline btn-logout" type="button">Sair</button>
+        </div>
+      </div>
 
       <div class="home-header">
         <h1 id="homeHeading" class="home-title">Minhas cifras</h1>
