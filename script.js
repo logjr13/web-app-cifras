@@ -447,6 +447,13 @@ const inlineBpmInput = document.getElementById('inlineBpmInput');
 const btnDoneEditing = document.getElementById('btnDoneEditing');
 const statusDisplayEl = document.getElementById('statusDisplay');
 const transposeControl = document.getElementById('transposeControl');
+const setlistPickerWrap = document.getElementById('setlistPickerWrap');
+const btnSetlistPopover = document.getElementById('btnSetlistPopover');
+const btnSetlistLabel = document.getElementById('btnSetlistLabel');
+const setlistPopover = document.getElementById('setlistPopover');
+const setlistPopoverList = document.getElementById('setlistPopoverList');
+const setlistQuickCreateForm = document.getElementById('setlistQuickCreateForm');
+const setlistQuickNameInput = document.getElementById('setlistQuickNameInput');
 const btnTransposeDown = document.getElementById('btnTransposeDown');
 const transposeKeyDisplay = document.getElementById('transposeKeyDisplay');
 const btnTransposeUp = document.getElementById('btnTransposeUp');
@@ -700,6 +707,8 @@ function loadSong(songId) {
   renderChordGrid();
   closeYoutubePlayer();
   renderYoutubeList();
+  closeSetlistPopover();
+  updateSetlistButtonState();
   updateStatus(isEditMode ? 'Editando na grade' : 'Pronto (Compasso 1)', isEditMode ? 'editing' : '');
 }
 
@@ -905,6 +914,8 @@ function enterEditMode(focusTitle = false) {
   btnDoneEditing.classList.remove('hidden');
   beatIndicatorBar.classList.add('hidden');
   transposeControl.classList.add('hidden');
+  setlistPickerWrap.classList.add('hidden');
+  closeSetlistPopover();
 
   btnEditMode.classList.add('active-edit');
   btnEditMode.setAttribute('aria-pressed', 'true');
@@ -941,6 +952,8 @@ function exitEditMode() {
   btnDoneEditing.classList.add('hidden');
   beatIndicatorBar.classList.remove('hidden');
   transposeControl.classList.remove('hidden');
+  setlistPickerWrap.classList.remove('hidden');
+  updateSetlistButtonState();
 
   btnEditMode.classList.remove('active-edit');
   btnEditMode.setAttribute('aria-pressed', 'false');
@@ -1784,6 +1797,7 @@ function showHomeView() {
   if (isPlaying) stopPlayback(false);
   if (isEditMode) exitEditMode();
   closeYoutubePlayer();
+  closeSetlistPopover();
 
   homeView.classList.remove('hidden');
   songView.classList.add('hidden');
@@ -2069,6 +2083,105 @@ btnSaveNewSetlist.addEventListener('click', () => {
   saveSetlistsToStorage();
   setlistCreateBox.classList.add('hidden');
   renderSetlists();
+});
+
+// ----------------------------------------------------------------------------
+// 11. BOTÃO & POPOVER "SETLIST" NA PÁGINA DE PLAY
+// ----------------------------------------------------------------------------
+function updateSetlistButtonState() {
+  if (!currentSong) return;
+  const count = setlistsLibrary.filter((sl) => sl.songIds.includes(currentSong.id)).length;
+  btnSetlistPopover.classList.toggle('has-setlists', count > 0);
+  btnSetlistLabel.textContent = count > 0 ? `Setlist (${count})` : 'Setlist';
+}
+
+function renderSetlistPopover() {
+  setlistPopoverList.innerHTML = '';
+
+  if (setlistsLibrary.length === 0) {
+    const hint = document.createElement('span');
+    hint.className = 'form-hint';
+    hint.textContent = 'Nenhum setlist criado ainda.';
+    setlistPopoverList.appendChild(hint);
+    return;
+  }
+
+  setlistsLibrary.forEach((sl) => {
+    const label = document.createElement('label');
+    label.className = 'setlist-popover-item';
+
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.checked = sl.songIds.includes(currentSong.id);
+    checkbox.addEventListener('change', () => {
+      if (checkbox.checked) {
+        if (!sl.songIds.includes(currentSong.id)) {
+          sl.songIds.push(currentSong.id);
+        }
+      } else {
+        sl.songIds = sl.songIds.filter((id) => id !== currentSong.id);
+      }
+      saveSetlistsToStorage();
+      updateSetlistButtonState();
+    });
+
+    const text = document.createElement('span');
+    text.textContent = sl.name;
+
+    label.appendChild(checkbox);
+    label.appendChild(text);
+    setlistPopoverList.appendChild(label);
+  });
+}
+
+function openSetlistPopover() {
+  renderSetlistPopover();
+  setlistPopover.classList.remove('hidden');
+  btnSetlistPopover.setAttribute('aria-expanded', 'true');
+}
+
+function closeSetlistPopover() {
+  setlistPopover.classList.add('hidden');
+  btnSetlistPopover.setAttribute('aria-expanded', 'false');
+}
+
+btnSetlistPopover.addEventListener('click', (e) => {
+  e.stopPropagation();
+  const isOpen = !setlistPopover.classList.contains('hidden');
+  if (isOpen) closeSetlistPopover();
+  else openSetlistPopover();
+});
+
+setlistPopover.addEventListener('click', (e) => {
+  e.stopPropagation();
+});
+
+document.addEventListener('click', () => {
+  if (!setlistPopover.classList.contains('hidden')) {
+    closeSetlistPopover();
+  }
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !setlistPopover.classList.contains('hidden')) {
+    closeSetlistPopover();
+  }
+});
+
+setlistQuickCreateForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const name = setlistQuickNameInput.value.trim();
+  if (!name) return;
+
+  setlistsLibrary.unshift({
+    id: 'setlist-' + Date.now(),
+    name,
+    songIds: [currentSong.id]
+  });
+  saveSetlistsToStorage();
+  setlistQuickNameInput.value = '';
+  updateSetlistButtonState();
+  renderSetlistPopover();
 });
 
 // Inicialização: abre na Página Inicial ("Minhas cifras")

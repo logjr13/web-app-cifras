@@ -121,6 +121,29 @@
       </div>
 
       <div class="header-right-actions">
+        <div class="setlist-picker-wrap" id="setlistPickerWrap">
+          <button id="btnSetlistPopover" class="btn-setlist-pill" type="button" aria-expanded="false"
+            aria-haspopup="true" title="Adicionar ou remover esta cifra de um setlist">
+            <svg class="icon-setlist" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="17" y2="6"></line>
+              <line x1="3" y1="12" x2="14" y2="12"></line>
+              <line x1="3" y1="18" x2="10" y2="18"></line>
+              <line x1="18" y1="14" x2="18" y2="20"></line>
+              <line x1="15" y1="17" x2="21" y2="17"></line>
+            </svg>
+            <span id="btnSetlistLabel">Setlist</span>
+          </button>
+          <div id="setlistPopover" class="setlist-popover hidden" role="dialog" aria-label="Inserir em setlist">
+            <div class="setlist-popover-title">Inserir em um setlist</div>
+            <div id="setlistPopoverList" class="setlist-popover-list"></div>
+            <form id="setlistQuickCreateForm" class="setlist-popover-create">
+              <input id="setlistQuickNameInput" type="text" placeholder="Novo setlist..."
+                aria-label="Nome do novo setlist">
+              <button class="btn-small" type="submit">+ Criar</button>
+            </form>
+          </div>
+        </div>
         <div class="transpose-control" id="transposeControl" aria-label="Transpor tom em semitons">
           <button id="btnTransposeDown" class="transpose-btn" type="button" title="Descer 1 semitom"
             aria-label="Descer 1 semitom">−</button>

@@ -613,6 +613,118 @@ body.is-home {
   color: var(--accent-amber);
 }
 
+/* Botão Pill "Setlist" + Popover na Página de Play */
+.setlist-picker-wrap {
+  position: relative;
+}
+
+.btn-setlist-pill {
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 13px;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.btn-setlist-pill:hover {
+  background: var(--bg-surface-subtle);
+}
+
+.btn-setlist-pill.has-setlists {
+  background: var(--bg-selected);
+  border-color: var(--border-selected);
+}
+
+.icon-setlist {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+}
+
+.setlist-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 260px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  padding: 12px;
+  box-shadow: 0 10px 28px rgba(31, 34, 38, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 40;
+}
+
+.setlist-popover-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.setlist-popover-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.setlist-popover-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.setlist-popover-item:hover {
+  background: var(--bg-measure-hover);
+}
+
+.setlist-popover-item input[type="checkbox"] {
+  accent-color: var(--accent-play);
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+}
+
+.setlist-popover-create {
+  display: flex;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.setlist-popover-create input {
+  flex: 1;
+  min-width: 0;
+  background: var(--bg-app);
+  border: 1px solid var(--border-subtle);
+  border-radius: 7px;
+  padding: 6px 8px;
+  font-size: 0.82rem;
+  color: var(--text-primary);
+}
+
+.setlist-popover-create input:focus {
+  outline: 2px solid var(--border-selected);
+}
+
 /* Badge de Status discreto */
 .status-badge {
   font-size: 0.8rem;
