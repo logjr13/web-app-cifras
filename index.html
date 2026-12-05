@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Lead Sheet Player & Editor — Estilo iReal Pro</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <div class="app-container">
+    <!-- ====================================================================
+         PÁGINA INICIAL (MINHAS CIFRAS & SETLISTS)
+         ==================================================================== -->
+    <section id="homeView" class="home-view" aria-label="Página inicial de cifras">
+      <nav class="home-tabs" aria-label="Seções da biblioteca">
+        <button id="tabMySongs" class="home-tab active" type="button">Minhas cifras</button>
+        <button id="tabSetlists" class="home-tab" type="button">Setlists</button>
+      </nav>
+
+      <div class="home-header">
+        <h1 id="homeHeading" class="home-title">Minhas cifras</h1>
+        <button id="btnHomeNewSong" class="btn btn-accent home-new-btn" type="button">+ Nova cifra</button>
+        <button id="btnHomeNewSetlist" class="btn btn-accent home-new-btn hidden" type="button">+ Novo setlist</button>
+      </div>
+
+      <!-- Aba: Minhas cifras -->
+      <div id="homeSongsPanel" class="home-panel">
+        <div class="home-filters-row">
+          <div class="home-search-wrap">
+            <span class="home-search-icon" aria-hidden="true">⌕</span>
+            <input id="homeSearchInput" type="search" placeholder="Buscar nas minhas cifras"
+              aria-label="Buscar nas minhas cifras">
+          </div>
+
+          <div class="home-filter-pills" role="group" aria-label="Filtrar cifras">
+            <button type="button" class="home-filter-btn active" data-filter="all">
+              Todas <span id="countAll">0</span>
+            </button>
+            <button type="button" class="home-filter-btn" data-filter="exemplo">
+              Exemplos <span id="countExamples">0</span>
+            </button>
+            <button type="button" class="home-filter-btn" data-filter="criacao">
+              Criações <span id="countCreations">0</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="homeSongsList" class="home-list-card"></div>
+      </div>
+
+      <!-- Aba: Setlists -->
+      <div id="homeSetlistsPanel" class="home-panel hidden">
+        <div id="setlistCreateBox" class="setlist-create-box hidden">
+          <input id="setlistNameInput" type="text" placeholder="Nome do setlist (ex: Culto Domingo, Show Sexta)">
+          <button id="btnSaveNewSetlist" class="btn btn-primary" type="button">Criar</button>
+          <button id="btnCancelNewSetlist" class="btn btn-outline" type="button">Cancelar</button>
+        </div>
+        <div id="homeSetlistsList" class="home-setlists-grid"></div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         PÁGINA DA CIFRA (PLAYER + EDITOR INLINE + REFERÊNCIAS YOUTUBE)
+         ==================================================================== -->
+    <div id="songView" class="song-view hidden">
+      <!-- Barra Superior da Biblioteca -->
+      <section class="library-bar" aria-label="Biblioteca de Músicas">
+        <button id="btnBackHome" class="btn btn-outline btn-back-home" type="button" title="Voltar para Minhas cifras">
+          ← Início
+        </button>
+        <div class="library-select-group">
+          <label for="songSelect" class="sr-only">Música:</label>
+          <select id="songSelect" class="song-select" aria-label="Selecionar música salva"></select>
+        </div>
+        <div class="library-actions">
+          <button id="btnNewSong" class="btn btn-accent" type="button" title="Criar nova cifra">
+            + Nova Cifra
+          </button>
+          <button id="btnEditMode" class="btn btn-outline" type="button" aria-pressed="false"
+            title="Editar acordes e sinais diretamente na grade">
+            Editar
+          </button>
+          <button id="btnPrintSong" class="btn btn-outline" type="button" title="Imprimir cifra / Salvar em PDF">
+            Imprimir
+          </button>
+          <button id="btnDeleteSong" class="btn btn-outline-danger" type="button" title="Excluir música atual">
+            Excluir
+          </button>
+        </div>
+      </section>
+
+    <!-- Área Principal: Cifra à esquerda + Referências YouTube na lateral direita -->
+    <div class="workspace-layout">
+      <div class="main-sheet-column">
+        <!-- Cabeçalho da Música Atual (Visualização e Edição Inline) -->
+        <header class="song-header" id="songHeader">
+      <div class="song-info" id="songInfoView">
+        <h1 id="songTitleDisplay">Carregando...</h1>
+        <div class="song-meta" id="songMetaDisplay">4/4 • Tom: C • Clique em um compasso para iniciar</div>
+      </div>
+
+      <!-- Campos de Metadados Inline (visíveis apenas no Modo Edição) -->
+      <div class="song-info-edit hidden" id="songInfoEdit">
+        <div class="inline-meta-row">
+          <div class="inline-field flex-2">
+            <label for="inlineTitleInput">Título</label>
+            <input id="inlineTitleInput" type="text" placeholder="Nome da música">
+          </div>
+          <div class="inline-field flex-1">
+            <label for="inlineKeyInput">Tom</label>
+            <input id="inlineKeyInput" type="text" placeholder="Ex: C, Gm">
+          </div>
+          <div class="inline-field flex-1">
+            <label for="inlineBpmInput">BPM</label>
+            <input id="inlineBpmInput" type="number" min="40" max="240" value="120">
+          </div>
+        </div>
+      </div>
+
+      <div class="header-right-actions">
+        <div class="transpose-control" id="transposeControl" aria-label="Transpor tom em semitons">
+          <button id="btnTransposeDown" class="transpose-btn" type="button" title="Descer 1 semitom"
+            aria-label="Descer 1 semitom">−</button>
+          <span id="transposeKeyDisplay" class="transpose-key" title="Tom atual">C</span>
+          <button id="btnTransposeUp" class="transpose-btn" type="button" title="Subir 1 semitom"
+            aria-label="Subir 1 semitom">+</button>
+          <button id="btnTransposeReset" class="transpose-btn transpose-reset" type="button"
+            title="Voltar ao tom original" aria-label="Voltar ao tom original" disabled>↺</button>
+        </div>
+        <div class="status-badge" id="statusDisplay" aria-live="polite">
+          Pronto
+        </div>
+        <button id="btnDoneEditing" class="btn btn-primary hidden" type="button">
+          Concluir
+        </button>
+      </div>
+    </header>
+
+    <!-- PALETA / INSPETOR DE EDIÇÃO INLINE (Estilo iReal Pro / OpenRealB) -->
+    <section id="inlineEditorToolbar" class="palette-panel hidden" aria-label="Inspetor de edição musical">
+      <div class="palette-header">
+        <span>Compasso <strong id="editorMeasureNumBadge">#1</strong> selecionado</span>
+        <div class="editor-actions">
+          <button id="btnInsertBefore" class="btn-small" type="button" title="Inserir compasso antes">+ Antes</button>
+          <button id="btnInsertAfter" class="btn-small" type="button" title="Inserir compasso depois">+ Depois</button>
+          <button id="btnDuplicateMeasure" class="btn-small" type="button" title="Duplicar compasso">Duplicar</button>
+          <button id="btnAdd4Measures" class="btn-small" type="button">+ 4 Compassos</button>
+          <button id="btnRemoveMeasure" class="btn-small btn-outline-danger" type="button"
+            title="Excluir compasso selecionado">Excluir</button>
+        </div>
+      </div>
+
+      <div class="palette-groups">
+        <!-- Seções -->
+        <div class="palette-group">
+          <span class="palette-label">Seção:</span>
+          <div class="palette-buttons">
+            <button type="button" class="btn-symbol" data-action="set-section" data-val="">Nenhuma</button>
+            <button type="button" class="btn-symbol" data-action="set-section" data-val="[A]">A</button>
+            <button type="button" class="btn-symbol" data-action="set-section" data-val="[B]">B</button>
+            <button type="button" class="btn-symbol" data-action="set-section" data-val="[C]">C</button>
+            <button type="button" class="btn-symbol" data-action="set-section" data-val="[D]">D</button>
+            <button type="button" class="btn-symbol" data-action="set-section" data-val="[Intro]">Intro</button>
+            <button type="button" class="btn-symbol" data-action="set-section" data-val="[Ponte]">Ponte</button>
+            <button type="button" class="btn-symbol" data-action="set-section" data-val="[Coda]">Coda</button>
+            <button type="button" class="btn-symbol" data-action="set-section" data-val="[Refrão]">Refrão</button>
+            <button type="button" class="btn-symbol" data-action="set-section" data-val="[Solo]">Solo</button>
+          </div>
+        </div>
+
+        <!-- Barras de Compasso -->
+        <div class="palette-group">
+          <span class="palette-label">Barras:</span>
+          <div class="palette-buttons">
+            <button type="button" class="btn-symbol" data-action="set-bar-left" data-val="single"
+              title="Barra simples à esquerda">| Esq</button>
+            <button type="button" class="btn-symbol" data-action="set-bar-left" data-val="double"
+              title="Barra dupla à esquerda">|| Esq</button>
+            <button type="button" class="btn-symbol" data-action="set-bar-left" data-val="repeat-start"
+              title="Início de repetição">|: Esq</button>
+            <button type="button" class="btn-symbol" data-action="set-bar-right" data-val="single"
+              title="Barra simples à direita">| Dir</button>
+            <button type="button" class="btn-symbol" data-action="set-bar-right" data-val="double"
+              title="Barra dupla à direita">|| Dir</button>
+            <button type="button" class="btn-symbol" data-action="set-bar-right" data-val="repeat-end"
+              title="Fim de repetição">:| Dir</button>
+            <button type="button" class="btn-symbol" data-action="set-bar-right" data-val="end-final"
+              title="Barra final dupla">|| Fim</button>
+          </div>
+        </div>
+
+        <!-- Sinais Funcionais (Segno / Coda) e Casas (1ª, 2ª, 3ª) -->
+        <div class="palette-group">
+          <span class="palette-label">Sinais:</span>
+          <div class="palette-buttons">
+            <button type="button" class="btn-symbol" id="btnToggleSegno" data-action="toggle-sign" data-val="segno"
+              title="Marcar/Desmarcar Segno neste compasso">𝄋 Segno</button>
+            <button type="button" class="btn-symbol" id="btnToggleCoda" data-action="toggle-sign" data-val="coda"
+              title="Marcar/Desmarcar Coda neste compasso">𝄌 Coda</button>
+            <span class="palette-divider"></span>
+            <button type="button" class="btn-symbol" data-action="set-ending" data-val="" title="Sem casa">Sem casa</button>
+            <button type="button" class="btn-symbol" data-action="set-ending" data-val="1." title="1ª Casa">1ª casa</button>
+            <button type="button" class="btn-symbol" data-action="set-ending" data-val="2." title="2ª Casa">2ª casa</button>
+            <button type="button" class="btn-symbol" data-action="set-ending" data-val="3." title="3ª Casa">3ª casa</button>
+          </div>
+        </div>
+
+        <!-- Texto Acima (Navegação funcional + Solos) e Quebra de Linha -->
+        <div class="palette-group">
+          <span class="palette-label">Texto:</span>
+          <div class="palette-buttons">
+            <button type="button" class="btn-symbol" data-action="set-text-above" data-val="">Nenhum</button>
+            <button type="button" class="btn-symbol" data-action="set-text-above" data-val="Fine">Fine</button>
+            <button type="button" class="btn-symbol" data-action="set-text-above" data-val="D.C. al Fine">D.C. al Fine</button>
+            <button type="button" class="btn-symbol" data-action="set-text-above" data-val="D.S. al Coda">D.S. al Coda</button>
+            <button type="button" class="btn-symbol" data-action="set-text-above" data-val="D.S. al Fine">D.S. al Fine</button>
+            <button type="button" class="btn-symbol" data-action="set-text-above" data-val="To Coda">To Coda</button>
+            <button type="button" class="btn-symbol" data-action="set-text-above" data-val="Solos">Solos</button>
+            <span class="palette-divider"></span>
+            <button type="button" class="btn-symbol" id="btnToggleBreak" data-action="toggle-break" data-val="break"
+              title="Quebrar a linha antes deste compasso">↵ Quebrar linha</button>
+          </div>
+        </div>
+
+        <!-- Qualidades de Acordes -->
+        <div class="palette-group">
+          <span class="palette-label">Acordes:</span>
+          <div class="palette-buttons">
+            <button type="button" class="btn-symbol" data-action="insert-chord-token" data-val="%"
+              title="Repetir compasso anterior">%</button>
+            <button type="button" class="btn-symbol" data-action="insert-chord-token" data-val="maj7">maj7</button>
+            <button type="button" class="btn-symbol" data-action="insert-chord-token" data-val="Δ">Δ</button>
+            <button type="button" class="btn-symbol" data-action="insert-chord-token" data-val="m7">m7</button>
+            <button type="button" class="btn-symbol" data-action="insert-chord-token" data-val="7">7</button>
+            <button type="button" class="btn-symbol" data-action="insert-chord-token" data-val="m7b5">m7b5</button>
+            <button type="button" class="btn-symbol" data-action="insert-chord-token" data-val="ø">ø</button>
+            <button type="button" class="btn-symbol" data-action="insert-chord-token" data-val="dim">dim</button>
+            <button type="button" class="btn-symbol" data-action="insert-chord-token" data-val="o">°</button>
+            <button type="button" class="btn-symbol" data-action="insert-chord-token" data-val="7alt">7alt</button>
+            <button type="button" class="btn-symbol" data-action="insert-chord-token" data-val="sus4">sus4</button>
+            <button type="button" class="btn-symbol" data-action="insert-chord-token" data-val="N.C.">N.C.</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Importação rápida em texto opcional -->
+      <details class="quick-import">
+        <summary>Importar compassos por texto</summary>
+        <div class="quick-import-body">
+          <p class="form-hint">
+            Use seções (<code>[A]</code>, <code>[B]</code>), barras (<code>|:</code>, <code>:|</code>,
+            <code>|</code>) e casas (<code>1.</code>, <code>2.</code>).
+          </p>
+          <div class="quick-import-row">
+            <input id="quickTextInput" type="text"
+              placeholder="Ex: [A] |: Cmaj7 | Am7 | Dm7 | G7 :| [B] Em7 | A7 | Dm7 | G7">
+            <button id="btnApplyQuickText" class="btn-small" type="button">Aplicar na Grade</button>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- Indicador de Tempos do Compasso (1 - 2 - 3 - 4) -->
+    <div class="beat-indicator-bar" id="beatIndicatorBar" aria-label="Indicador rítmico de batidas">
+      <div class="beat-dot" data-beat="0">1</div>
+      <div class="beat-dot" data-beat="1">2</div>
+      <div class="beat-dot" data-beat="2">3</div>
+      <div class="beat-dot" data-beat="3">4</div>
+    </div>
+
+        <!-- Grade Visual de Cifras Estilo Lead Sheet / iReal Pro (Playback + Edição Inline) -->
+        <main class="chord-grid-wrapper">
+          <div id="chordGrid" class="chord-grid" role="grid" aria-label="Grade de compassos musicais">
+            <!-- Gerado dinamicamente -->
+          </div>
+        </main>
+      </div>
+
+      <!-- Lateral Direita: Referências do YouTube com Miniaturas -->
+      <aside class="youtube-sidebar" aria-label="Links e miniaturas do YouTube">
+        <div class="yt-sidebar-header">
+          <h2>Referências YouTube</h2>
+          <span class="yt-count" id="ytCountBadge">0</span>
+        </div>
+
+        <form id="youtubeForm" class="yt-add-form">
+          <input id="ytUrlInput" type="text" required placeholder="Cole o link do YouTube..."
+            aria-label="Link do YouTube">
+          <div class="yt-form-row">
+            <select id="ytCategorySelect" aria-label="Categoria do vídeo">
+              <option value="interpretacao">Interpretação</option>
+              <option value="playback">Playback</option>
+              <option value="estudo">Estudo</option>
+            </select>
+            <input id="ytTitleInput" type="text" placeholder="Título (opcional)"
+              aria-label="Título opcional do vídeo">
+            <button class="btn btn-accent yt-btn-add" type="submit">+</button>
+          </div>
+          <div id="ytErrorMsg" class="yt-error hidden" role="alert"></div>
+        </form>
+
+        <!-- Player Embutido (abre ao clicar em uma miniatura) -->
+        <div id="ytPlayerBox" class="yt-player-box hidden">
+          <div class="yt-player-topbar">
+            <span id="ytActiveTitle" class="yt-active-title"></span>
+            <div class="yt-player-actions">
+              <a id="ytExternalLink" class="yt-ext-link" href="#" target="_blank" rel="noopener noreferrer">
+                Abrir ↗
+              </a>
+              <button id="btnCloseYtPlayer" class="yt-close-btn" type="button" aria-label="Fechar player">✕</button>
+            </div>
+          </div>
+          <div id="ytIframeWrap" class="yt-iframe-wrap">
+            <iframe id="ytIframe" title="Player do YouTube"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          </div>
+          <div id="ytFileFallback" class="yt-file-fallback hidden">
+            <img id="ytFallbackThumb" class="yt-fallback-thumb" src="" alt="">
+            <div class="yt-fallback-overlay">
+              <a id="ytFallbackWatchBtn" class="btn btn-primary" href="#" target="_blank" rel="noopener noreferrer">
+                ▶ Assistir no YouTube ↗
+              </a>
+              <p class="yt-fallback-note">
+                O YouTube bloqueia player embutido via <code>file://</code> (Erro 153). Para tocar aqui dentro, abra via
+                servidor local (ex: Live Server ou <code>python3 -m http.server</code>).
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lista de Miniaturas -->
+        <div id="youtubeList" class="yt-list"></div>
+      </aside>
+    </div>
+    </div>
+
+    <!-- Barra de Transporte / Playback Fixa (Visível apenas na página da cifra) -->
+    <footer id="controlsBar" class="controls-bar hidden">
+      <div class="transport-controls">
+        <button id="btnPlay" class="btn btn-primary" type="button" aria-label="Tocar">
+          ▶ Play
+        </button>
+        <button id="btnPause" class="btn btn-secondary" type="button" disabled aria-label="Pausar">
+          ❚❚ Pause
+        </button>
+        <button id="btnStop" class="btn btn-danger" type="button" disabled aria-label="Parar">
+          ■ Stop
+        </button>
+      </div>
+
+      <div class="utility-controls">
+        <button id="btnLoop" class="btn btn-toggle" type="button" aria-pressed="false"
+          title="Repetir música continuamente (Loop)">
+          ↻ Loop: OFF
+        </button>
+        <button id="btnMetronome" class="btn btn-toggle active" type="button" aria-pressed="true">
+          Metrônomo: ON
+        </button>
+
+        <div class="bpm-control">
+          <label for="bpmInput">BPM</label>
+          <div class="bpm-stepper">
+            <button id="btnBpmDown" class="btn-step" type="button" aria-label="Diminuir BPM">−</button>
+            <input id="bpmInput" type="number" min="40" max="240" value="120">
+            <button id="btnBpmUp" class="btn-step" type="button" aria-label="Aumentar BPM">+</button>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>

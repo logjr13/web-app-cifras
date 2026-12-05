@@ -1,0 +1,1750 @@
+:root {
+  /* Paleta Warm Paper & Soft Graphite — confortável para leitura prolongada */
+  --bg-app: #f5f2eb;
+  --bg-surface: #fdfcf9;
+  --bg-surface-subtle: #eee9de;
+  --bg-measure: #fdfcf9;
+  --bg-measure-hover: #f4efe4;
+  --bg-selected: #eaf1f5;
+  --border-selected: #5b849c;
+  --bg-active: #f6e3aa;
+  --text-active: #1c1e21;
+  --text-primary: #1f2226;
+  --text-secondary: #68635a;
+  --text-muted: #9b9589;
+  --border-subtle: #e5dfd2;
+  --border-strong: #d5cdbe;
+  --barline-color: #3d4045;
+  --barline-soft: #c7c0b2;
+
+  /* Acentos suaves */
+  --accent-play: #2e6f56;
+  --accent-play-hover: #255a45;
+  --accent-ink: #242629;
+  --accent-amber: #b3802e;
+  --accent-danger: #b54a43;
+  --section-badge-bg: #26282c;
+  --section-badge-text: #fdfcf9;
+  --ending-bracket-color: #9b7328;
+  --sign-color: #8f3f5c;
+  --text-above-color: #466d85;
+  --radius: 12px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+  padding-bottom: 120px;
+  line-height: 1.4;
+}
+
+body.is-home {
+  padding-bottom: 32px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+.app-container {
+  width: 100%;
+  max-width: 1180px;
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.song-view {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* ==========================================================================
+   PÁGINA INICIAL (MINHAS CIFRAS & SETLISTS)
+   ========================================================================== */
+.home-view {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-top: 4px;
+}
+
+.home-tabs {
+  display: inline-flex;
+  align-self: flex-start;
+  background: var(--bg-surface-subtle);
+  padding: 4px;
+  border-radius: 10px;
+  gap: 4px;
+}
+
+.home-tab {
+  background: transparent;
+  border: none;
+  border-radius: 7px;
+  padding: 6px 14px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.home-tab.active {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.home-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.home-title {
+  font-family: "Georgia", "Times New Roman", serif;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.home-new-btn {
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-size: 0.9rem;
+}
+
+.home-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.home-filters-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.home-search-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 220px;
+  max-width: 340px;
+}
+
+.home-search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  font-size: 1rem;
+  pointer-events: none;
+}
+
+.home-search-wrap input {
+  width: 100%;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 9px 12px 9px 34px;
+  font-size: 0.88rem;
+  color: var(--text-primary);
+}
+
+.home-search-wrap input:focus {
+  outline: 2px solid var(--border-selected);
+}
+
+.home-filter-pills {
+  display: inline-flex;
+  background: var(--bg-surface-subtle);
+  padding: 4px;
+  border-radius: 10px;
+  gap: 4px;
+}
+
+.home-filter-btn {
+  background: transparent;
+  border: none;
+  border-radius: 7px;
+  padding: 6px 12px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.home-filter-btn.active {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.home-filter-btn span {
+  opacity: 0.7;
+  margin-left: 3px;
+}
+
+/* Cartão da Lista de Cifras */
+.home-list-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.home-empty-state {
+  padding: 28px 16px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.home-song-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border-top: 1px solid var(--border-subtle);
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.home-song-row:first-child {
+  border-top: none;
+}
+
+.home-song-row:hover {
+  background: var(--bg-measure-hover);
+}
+
+.home-song-main {
+  min-width: 0;
+  flex: 1;
+}
+
+.home-song-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.home-song-sub {
+  margin-top: 3px;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.home-song-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.home-song-date {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.home-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-back-home {
+  white-space: nowrap;
+}
+
+/* Setlists */
+.setlist-create-box {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+}
+
+.setlist-create-box input {
+  flex: 1;
+  min-width: 200px;
+  background: var(--bg-app);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+}
+
+.home-setlists-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.setlist-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.setlist-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.setlist-card-header h3 {
+  font-size: 1.02rem;
+  font-weight: 700;
+}
+
+.setlist-songs-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.setlist-song-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-app);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.setlist-song-chip:hover {
+  background: var(--bg-selected);
+  border-color: var(--border-selected);
+}
+
+.setlist-chip-del {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.78rem;
+}
+
+.setlist-chip-del:hover {
+  color: var(--accent-danger);
+}
+
+.setlist-add-song-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.setlist-add-song-row select {
+  flex: 1;
+  max-width: 300px;
+  background: var(--bg-app);
+  border: 1px solid var(--border-subtle);
+  border-radius: 7px;
+  padding: 6px 10px;
+  font-size: 0.84rem;
+  color: var(--text-primary);
+}
+
+@media (max-width: 600px) {
+  .home-song-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .home-song-right {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+/* Layout em 2 colunas: Cifra à esquerda + Referências YouTube à direita */
+.workspace-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  gap: 16px;
+  align-items: start;
+}
+
+.main-sheet-column {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* ==========================================================================
+   BARRA DA BIBLIOTECA
+   ========================================================================== */
+.library-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  background: var(--bg-surface);
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-subtle);
+}
+
+.library-select-group {
+  flex: 1;
+  min-width: 210px;
+}
+
+.song-select {
+  width: 100%;
+  background: var(--bg-app);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.song-select:focus {
+  outline: 2px solid var(--border-selected);
+}
+
+.library-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ==========================================================================
+   CABEÇALHO DA MÚSICA (VIEW + EDIÇÃO INLINE)
+   ========================================================================== */
+.song-header {
+  background: var(--bg-surface);
+  padding: 16px 18px;
+  border-radius: var(--radius);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  border: 1px solid var(--border-subtle);
+}
+
+.song-info {
+  flex: 1;
+  min-width: 220px;
+}
+
+.song-info h1 {
+  font-size: 1.28rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+}
+
+.song-meta {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  margin-top: 3px;
+}
+
+.song-info-edit {
+  flex: 1;
+  min-width: 260px;
+}
+
+.inline-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.inline-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.flex-2 {
+  flex: 2;
+  min-width: 170px;
+}
+
+.flex-1 {
+  flex: 1;
+  min-width: 72px;
+}
+
+.inline-field label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.inline-field input {
+  background: var(--bg-app);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  padding: 7px 10px;
+  color: var(--text-primary);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.inline-field input:focus {
+  outline: 2px solid var(--border-selected);
+}
+
+.header-right-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Controle Segmentado de Transposição (− | Tom | + | ↺) */
+.transpose-control {
+  display: inline-flex;
+  align-items: stretch;
+  background: var(--bg-app);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  overflow: hidden;
+  height: 34px;
+}
+
+.transpose-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 0 12px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.transpose-btn:hover:not(:disabled) {
+  background: var(--bg-surface-subtle);
+  color: var(--text-primary);
+}
+
+.transpose-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.transpose-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 42px;
+  padding: 0 10px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  background: var(--bg-surface);
+  border-left: 1px solid var(--border-subtle);
+  border-right: 1px solid var(--border-subtle);
+}
+
+.transpose-key.is-transposed {
+  color: var(--text-above-color);
+}
+
+.transpose-reset {
+  border-left: 1px solid var(--border-subtle);
+  font-size: 0.92rem;
+}
+
+.transpose-reset:not(:disabled) {
+  color: var(--accent-amber);
+}
+
+/* Badge de Status discreto */
+.status-badge {
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--bg-surface-subtle);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+}
+
+.status-badge.count-in {
+  background: #f9eed2;
+  color: #7c5819;
+  border-color: #e6d19a;
+}
+
+.status-badge.playing {
+  background: #e3efe9;
+  color: #215742;
+  border-color: #bfd9cd;
+}
+
+.status-badge.editing {
+  background: #e6eef4;
+  color: #35586e;
+  border-color: #c2d6e3;
+}
+
+/* ==========================================================================
+   PALETA / INSPETOR DE EDIÇÃO INLINE
+   ========================================================================== */
+.palette-panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.palette-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.palette-header strong {
+  color: var(--text-primary);
+}
+
+.editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.btn-small {
+  background: var(--bg-app);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  padding: 5px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.btn-small:hover {
+  background: var(--bg-surface-subtle);
+}
+
+.palette-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.palette-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+
+.palette-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  min-width: 58px;
+}
+
+.palette-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.palette-divider {
+  width: 1px;
+  height: 18px;
+  background: var(--border-strong);
+  margin: 0 3px;
+}
+
+.btn-symbol {
+  background: var(--bg-app);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 7px;
+  padding: 5px 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.1s, border-color 0.1s;
+}
+
+.btn-symbol:hover {
+  background: var(--bg-surface-subtle);
+  border-color: var(--border-strong);
+}
+
+.btn-symbol.active-symbol {
+  background: var(--accent-ink);
+  border-color: var(--accent-ink);
+  color: var(--bg-surface);
+}
+
+/* Entrada rápida em texto */
+.quick-import {
+  background: var(--bg-app);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+
+.quick-import summary {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.quick-import-body {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.quick-import-row {
+  display: flex;
+  gap: 8px;
+}
+
+.quick-import-row input {
+  flex: 1;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  padding: 7px 10px;
+  color: var(--text-primary);
+  font-size: 0.88rem;
+}
+
+.form-hint {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+.form-hint code {
+  background: var(--bg-surface-subtle);
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: var(--text-primary);
+}
+
+/* ==========================================================================
+   INDICADOR DE TEMPOS (1 2 3 4) — MINIMALISTA
+   ========================================================================== */
+.beat-indicator-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.beat-dot {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  padding: 4px 0;
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  transition: background-color 0.08s ease, color 0.08s ease, border-color 0.08s ease;
+}
+
+.beat-dot.beat-active {
+  background: var(--bg-selected);
+  border-color: var(--border-selected);
+  color: var(--text-primary);
+}
+
+.beat-dot.beat-accent {
+  background: var(--bg-active);
+  border-color: #dec276;
+  color: var(--text-active);
+}
+
+/* ==========================================================================
+   GRADE DE CIFRAS ESTILO FOLHA DE PARTITURA / IREAL PRO
+   ========================================================================== */
+.chord-grid-wrapper {
+  background: var(--bg-surface);
+  padding: 20px 20px 18px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-subtle);
+}
+
+.chord-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px 0;
+}
+
+/* Compasso Individual — compacto e limpo como folha de papel */
+.compasso {
+  position: relative;
+  min-height: 52px;
+  background: var(--bg-measure);
+  padding: 13px 10px 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.12s ease;
+}
+
+.compasso.break-before {
+  grid-column-start: 1;
+}
+
+.compasso:hover {
+  background: var(--bg-measure-hover);
+}
+
+/* --- Barras Musicais Laterais --- */
+.compasso.bar-left-single {
+  border-left: 1.5px solid var(--barline-soft);
+}
+
+.compasso.bar-left-double {
+  border-left: 5px double var(--barline-color);
+}
+
+.compasso.bar-left-repeat-start {
+  border-left: 4px solid var(--barline-color);
+}
+
+.compasso.bar-left-repeat-start::before {
+  content: "••";
+  position: absolute;
+  left: 7px;
+  top: 50%;
+  transform: translateY(-50%) rotate(90deg);
+  font-size: 1rem;
+  letter-spacing: -2px;
+  color: var(--barline-color);
+  pointer-events: none;
+  font-family: monospace;
+}
+
+.compasso.bar-right-single {
+  border-right: 1.5px solid var(--barline-soft);
+}
+
+.compasso.bar-right-double {
+  border-right: 5px double var(--barline-color);
+}
+
+.compasso.bar-right-repeat-end {
+  border-right: 4px solid var(--barline-color);
+}
+
+.compasso.bar-right-repeat-end::after {
+  content: "••";
+  position: absolute;
+  right: 7px;
+  top: 50%;
+  transform: translateY(-50%) rotate(90deg);
+  font-size: 1rem;
+  letter-spacing: -2px;
+  color: var(--barline-color);
+  pointer-events: none;
+  font-family: monospace;
+}
+
+.compasso.bar-right-end-final {
+  border-right: 6px double var(--barline-color);
+}
+
+.compasso:nth-child(4n):not(.bar-right-repeat-end):not(.bar-right-end-final):not(.bar-right-double) {
+  border-right: 1.5px solid var(--barline-soft);
+}
+
+/* --- Marcadores Musicais Internos --- */
+.compasso-num {
+  position: absolute;
+  bottom: 1px;
+  left: 6px;
+  font-size: 0.56rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  opacity: 0.7;
+}
+
+.section-marker {
+  position: absolute;
+  top: -11px;
+  left: -1px;
+  background: var(--section-badge-bg);
+  color: var(--section-badge-text);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  padding: 1px 6px;
+  border-radius: 4px;
+  z-index: 4;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.ending-marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 12px;
+  border-top: 1.5px solid var(--ending-bracket-color);
+  border-left: 1.5px solid var(--ending-bracket-color);
+  padding-left: 4px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: var(--ending-bracket-color);
+  line-height: 10px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.sign-badges {
+  position: absolute;
+  top: 2px;
+  left: 6px;
+  display: flex;
+  gap: 3px;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.sign-badge {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--sign-color);
+  line-height: 1;
+}
+
+.text-above-marker {
+  position: absolute;
+  top: 1px;
+  right: 6px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: var(--text-above-color);
+  padding: 0 3px;
+  border-radius: 3px;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.compasso-acordes {
+  width: 100%;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+}
+
+.acorde-token.symbol-token {
+  font-size: 0.95rem;
+  color: var(--text-above-color);
+  font-weight: 700;
+}
+
+/* Input de Edição Direta Dentro do Compasso */
+.inline-chord-input {
+  width: 100%;
+  background: var(--bg-app);
+  border: 1px solid var(--border-strong);
+  border-radius: 5px;
+  padding: 3px 4px;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 1.06rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-align: center;
+  transition: border-color 0.12s, background-color 0.12s;
+}
+
+.inline-chord-input:focus {
+  outline: none;
+  background: var(--bg-surface);
+  border-color: var(--border-selected);
+}
+
+/* Compasso Selecionado (Playback ou Edição) */
+.compasso.compasso-selecionado {
+  background: var(--bg-selected);
+  outline: 1.5px dashed var(--border-selected);
+  outline-offset: -2px;
+}
+
+.compasso.edit-selected {
+  background: var(--bg-selected);
+  outline: 1.5px solid var(--border-selected);
+  outline-offset: -1px;
+  z-index: 2;
+}
+
+/* Compasso Ativo durante Reprodução — marca-texto suave no papel */
+.compasso.compasso-ativo {
+  background: var(--bg-active) !important;
+  color: var(--text-active) !important;
+  outline: none;
+  z-index: 2;
+}
+
+.compasso.compasso-ativo .compasso-num,
+.compasso.compasso-ativo .acorde-token.symbol-token,
+.compasso.compasso-ativo .sign-badge,
+.compasso.compasso-ativo .text-above-marker {
+  color: var(--text-active);
+}
+
+/* ==========================================================================
+   PAINEL FIXO DE CONTROLES INFERIOR
+   ========================================================================== */
+.controls-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(253, 252, 249, 0.94);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid var(--border-subtle);
+  padding: 12px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px 18px;
+  z-index: 10;
+}
+
+.transport-controls,
+.utility-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn {
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--text-primary);
+  background: var(--bg-surface-subtle);
+  transition: opacity 0.15s ease, transform 0.08s ease, background-color 0.15s ease;
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--accent-play);
+  color: #fdfcf9;
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-play-hover);
+}
+
+.btn-accent {
+  background: var(--accent-ink);
+  color: #fdfcf9;
+}
+
+.btn-secondary {
+  background: #e9d8a6;
+  color: #3f3112;
+}
+
+.btn-danger {
+  background: #f0dad8;
+  color: #7e2c27;
+  border-color: #e4c1be;
+}
+
+.btn-outline {
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+}
+.btn-outline:hover:not(:disabled) {
+  background: var(--bg-surface-subtle);
+}
+
+.btn-outline.active-edit {
+  background: var(--accent-ink);
+  border-color: var(--accent-ink);
+  color: var(--bg-surface);
+}
+
+.btn-outline-danger {
+  background: transparent;
+  border: 1px solid #e4c5c2;
+  color: var(--accent-danger);
+}
+.btn-outline-danger:hover:not(:disabled) {
+  background: #f8eceb;
+}
+
+.btn-toggle {
+  background: var(--bg-app);
+  border: 1px solid var(--border-strong);
+  color: var(--text-secondary);
+}
+
+.btn-toggle.active {
+  background: var(--bg-selected);
+  border-color: var(--border-selected);
+  color: var(--text-primary);
+}
+
+/* Controle de BPM */
+.bpm-control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-app);
+  padding: 3px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+}
+
+.bpm-control label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.bpm-stepper {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.btn-step {
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 6px;
+  background: var(--bg-surface-subtle);
+  color: var(--text-primary);
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-step:hover {
+  background: var(--border-subtle);
+}
+
+#bpmInput {
+  width: 48px;
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+#bpmInput:focus { outline: none; }
+
+/* Responsividade Mobile */
+@media (max-width: 600px) {
+  .app-container {
+    padding: 10px;
+    gap: 10px;
+  }
+
+  .library-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .library-actions {
+    justify-content: space-between;
+  }
+
+  .library-actions .btn {
+    flex: 1;
+  }
+
+  .chord-grid-wrapper {
+    padding: 14px 10px;
+  }
+
+  .chord-grid {
+    gap: 12px 0;
+  }
+
+  .compasso {
+    min-height: 48px;
+    padding: 13px 4px 6px;
+  }
+
+  .compasso-acordes {
+    font-size: 1.02rem;
+  }
+
+  .inline-chord-input {
+    font-size: 0.94rem;
+    padding: 3px 2px;
+  }
+
+  .palette-group {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .controls-bar {
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .transport-controls,
+  .utility-controls {
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .transport-controls .btn {
+    flex: 1;
+    padding: 9px 8px;
+  }
+}
+
+/* ==========================================================================
+   LATERAL DIREITA: REFERÊNCIAS DO YOUTUBE (MINIATURAS)
+   ========================================================================== */
+.youtube-sidebar {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.yt-sidebar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.yt-sidebar-header h2 {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.yt-count {
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--bg-surface-subtle);
+  color: var(--text-secondary);
+}
+
+.yt-add-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.yt-add-form input,
+.yt-add-form select {
+  background: var(--bg-app);
+  border: 1px solid var(--border-subtle);
+  border-radius: 7px;
+  padding: 7px 9px;
+  color: var(--text-primary);
+  font-size: 0.82rem;
+}
+
+.yt-add-form input:focus,
+.yt-add-form select:focus {
+  outline: 2px solid var(--border-selected);
+}
+
+.yt-form-row {
+  display: flex;
+  gap: 6px;
+}
+
+.yt-form-row select {
+  max-width: 112px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.yt-form-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.yt-btn-add {
+  padding: 7px 12px;
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.yt-error {
+  font-size: 0.75rem;
+  color: var(--accent-danger);
+  font-weight: 600;
+}
+
+/* Player Embutido na Lateral */
+.yt-player-box {
+  background: var(--bg-app);
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  overflow: hidden;
+}
+
+.yt-player-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.yt-active-title {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.yt-player-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.yt-ext-link {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-above-color);
+  text-decoration: none;
+}
+
+.yt-ext-link:hover {
+  text-decoration: underline;
+}
+
+.yt-close-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.yt-iframe-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000000;
+}
+
+.yt-iframe-wrap iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.yt-file-fallback {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #141619;
+  overflow: hidden;
+}
+
+.yt-fallback-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.45;
+  display: block;
+}
+
+.yt-fallback-overlay {
+  position: absolute;
+  inset: 0;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  background: rgba(15, 18, 22, 0.55);
+}
+
+.yt-fallback-note {
+  font-size: 0.7rem;
+  line-height: 1.3;
+  color: #e5dfd2;
+}
+
+.yt-fallback-note code {
+  background: rgba(255, 255, 255, 0.14);
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+
+/* Lista de Miniaturas */
+.yt-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.yt-empty {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-align: center;
+  padding: 14px 8px;
+}
+
+.yt-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 22px 10px 4px;
+  border-top: 1px solid var(--border-subtle);
+  cursor: pointer;
+  border-radius: 6px;
+  transition: background-color 0.12s ease;
+}
+
+.yt-card:first-child {
+  border-top: none;
+}
+
+.yt-card:hover {
+  background: var(--bg-measure-hover);
+}
+
+.yt-card.yt-card-active {
+  background: var(--bg-selected);
+}
+
+.yt-thumb-wrap {
+  position: relative;
+  width: 88px;
+  height: 50px;
+  border-radius: 6px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: #1c1e21;
+}
+
+.yt-thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.yt-play-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.25);
+  color: #ffffff;
+  font-size: 0.85rem;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.yt-card:hover .yt-play-overlay {
+  opacity: 1;
+}
+
+.yt-card-info {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.yt-cat-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.yt-cat-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.yt-cat-dot.cat-interpretacao {
+  background: #3aa76d;
+}
+
+.yt-cat-dot.cat-playback {
+  background: #b96045;
+}
+
+.yt-cat-dot.cat-estudo {
+  background: #5b849c;
+}
+
+.yt-card-title {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.yt-card-meta {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.yt-remove-btn {
+  position: absolute;
+  top: 8px;
+  right: 4px;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  padding: 2px 5px;
+  cursor: pointer;
+  opacity: 0.6;
+}
+
+.yt-remove-btn:hover {
+  color: var(--accent-danger);
+  opacity: 1;
+}
+
+/* Empilha lateral em telas médias/menores */
+@media (max-width: 960px) {
+  .workspace-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   ESTILOS DE IMPRESSÃO (FOLHA DE PARTITURA / PDF)
+   ========================================================================== */
+@page {
+  margin: 14mm;
+}
+
+@media print {
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  body {
+    background: #ffffff;
+    color: #000000;
+    padding-bottom: 0;
+    display: block;
+  }
+
+  .app-container {
+    max-width: 100%;
+    padding: 0;
+    gap: 10px;
+  }
+
+  /* Oculta elementos interativos da interface */
+  .home-view,
+  .library-bar,
+  .controls-bar,
+  .beat-indicator-bar,
+  .palette-panel,
+  .header-right-actions,
+  .youtube-sidebar,
+  .screen-only {
+    display: none !important;
+  }
+
+  .workspace-layout {
+    display: block;
+  }
+
+  .song-header {
+    background: transparent;
+    border: none;
+    border-bottom: 1.5px solid #222222;
+    border-radius: 0;
+    padding: 0 0 10px;
+  }
+
+  .song-info h1 {
+    font-size: 1.5rem;
+    color: #000000;
+  }
+
+  .song-meta {
+    color: #444444;
+    font-size: 0.9rem;
+  }
+
+  .chord-grid-wrapper {
+    background: transparent;
+    border: none;
+    padding: 12px 0 0;
+  }
+
+  .chord-grid {
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 18px 0;
+  }
+
+  .compasso {
+    background: #ffffff !important;
+    min-height: 48px;
+    padding: 12px 8px 6px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .compasso.compasso-selecionado,
+  .compasso.compasso-ativo,
+  .compasso.edit-selected {
+    background: #ffffff !important;
+    outline: none !important;
+  }
+
+  .compasso.bar-left-single,
+  .compasso.bar-right-single,
+  .compasso:nth-child(4n):not(.bar-right-repeat-end):not(.bar-right-end-final):not(.bar-right-double) {
+    border-color: #333333;
+  }
+
+  .compasso.bar-left-double,
+  .compasso.bar-right-double,
+  .compasso.bar-left-repeat-start,
+  .compasso.bar-right-repeat-end,
+  .compasso.bar-right-end-final {
+    border-color: #000000;
+  }
+
+  .compasso-acordes {
+    color: #000000;
+    font-size: 1.2rem;
+  }
+
+  .compasso-num {
+    color: #777777;
+  }
+}
