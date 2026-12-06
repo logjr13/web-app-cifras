@@ -129,6 +129,36 @@ body.is-home {
   margin-bottom: 4px;
 }
 
+.music-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+.music-icon-clef {
+  width: 22px;
+  height: 30px;
+}
+
+.btn-symbol .music-icon-segno,
+.btn-symbol .music-icon-coda {
+  width: 14px;
+  height: 14px;
+  margin-right: 3px;
+}
+
+.btn-symbol {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ui-icon-search {
+  width: 15px;
+  height: 15px;
+  display: block;
+}
+
 .auth-title {
   font-family: "Georgia", "Times New Roman", serif;
   font-size: 1.65rem;
@@ -1503,10 +1533,19 @@ body.is-home {
 }
 
 .sign-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font-size: 0.8rem;
   font-weight: 700;
   color: var(--sign-color);
   line-height: 1;
+}
+
+.sign-badge .music-icon-segno,
+.sign-badge .music-icon-coda {
+  width: 13px;
+  height: 13px;
 }
 
 .text-above-marker {
@@ -1527,7 +1566,7 @@ body.is-home {
   display: flex;
   justify-content: space-around;
   align-items: center;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Noto Music", sans-serif;
   font-size: 1.2rem;
   font-weight: 700;
   letter-spacing: -0.025em;
@@ -1535,9 +1574,18 @@ body.is-home {
 }
 
 .acorde-token.symbol-token {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font-size: 0.95rem;
   color: var(--text-above-color);
   font-weight: 700;
+}
+
+.acorde-token.symbol-token .music-icon-segno,
+.acorde-token.symbol-token .music-icon-coda {
+  width: 16px;
+  height: 16px;
 }
 
 /* Input de Edição Direta Dentro do Compasso */

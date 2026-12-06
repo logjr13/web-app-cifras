@@ -900,6 +900,50 @@ function loadSong(songId) {
   updateStatus(isEditMode ? 'Editando na grade' : 'Pronto (Compasso 1)', isEditMode ? 'editing' : '');
 }
 
+function createMusicalIconSvg(type) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '2.1');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  svg.setAttribute('aria-hidden', 'true');
+
+  if (type === 'segno') {
+    svg.setAttribute('class', 'music-icon music-icon-segno');
+    const sPath = document.createElementNS(ns, 'path');
+    sPath.setAttribute('d', 'M 15.2 6.8 C 15.2 4.4 9.2 4.2 9.2 7.4 C 9.2 10.6 14.8 12.2 14.8 15.8 C 14.8 19.2 8.8 19.2 8.8 16.4');
+    const slash = document.createElementNS(ns, 'path');
+    slash.setAttribute('d', 'M 5.8 19.2 L 18.2 4.8');
+    const dotL = document.createElementNS(ns, 'circle');
+    dotL.setAttribute('cx', '6.2');
+    dotL.setAttribute('cy', '12');
+    dotL.setAttribute('r', '1.35');
+    dotL.setAttribute('fill', 'currentColor');
+    dotL.setAttribute('stroke', 'none');
+    const dotR = document.createElementNS(ns, 'circle');
+    dotR.setAttribute('cx', '17.8');
+    dotR.setAttribute('cy', '12');
+    dotR.setAttribute('r', '1.35');
+    dotR.setAttribute('fill', 'currentColor');
+    dotR.setAttribute('stroke', 'none');
+    svg.append(sPath, slash, dotL, dotR);
+  } else {
+    svg.setAttribute('class', 'music-icon music-icon-coda');
+    const oval = document.createElementNS(ns, 'ellipse');
+    oval.setAttribute('cx', '12');
+    oval.setAttribute('cy', '12');
+    oval.setAttribute('rx', '5.4');
+    oval.setAttribute('ry', '6.8');
+    const cross = document.createElementNS(ns, 'path');
+    cross.setAttribute('d', 'M 12 2.4 V 21.6 M 3.2 12 H 20.8');
+    svg.append(oval, cross);
+  }
+  return svg;
+}
+
 function renderChordGrid(focusEditIndex = -1) {
   chordGridEl.innerHTML = '';
 
@@ -937,15 +981,17 @@ function renderChordGrid(focusEditIndex = -1) {
       if (measureObj.hasSegno) {
         const s = document.createElement('span');
         s.className = 'sign-badge';
-        s.textContent = '𝄋';
         s.title = 'Segno';
+        s.setAttribute('aria-label', 'Segno');
+        s.appendChild(createMusicalIconSvg('segno'));
         signsBox.appendChild(s);
       }
       if (measureObj.hasCoda) {
         const c = document.createElement('span');
         c.className = 'sign-badge';
-        c.textContent = '𝄌';
         c.title = 'Coda';
+        c.setAttribute('aria-label', 'Coda');
+        c.appendChild(createMusicalIconSvg('coda'));
         signsBox.appendChild(c);
       }
       compassoDiv.appendChild(signsBox);
@@ -1026,7 +1072,15 @@ function renderChordGrid(focusEditIndex = -1) {
         if (['𝄋', '𝄌', 'Fine', 'D.C.', 'D.S.'].includes(token)) {
           tokenSpan.classList.add('symbol-token');
         }
-        tokenSpan.textContent = token;
+        if (token === '𝄋') {
+          tokenSpan.setAttribute('aria-label', 'Segno');
+          tokenSpan.appendChild(createMusicalIconSvg('segno'));
+        } else if (token === '𝄌') {
+          tokenSpan.setAttribute('aria-label', 'Coda');
+          tokenSpan.appendChild(createMusicalIconSvg('coda'));
+        } else {
+          tokenSpan.textContent = token;
+        }
         acordesContainer.appendChild(tokenSpan);
       });
 

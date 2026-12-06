@@ -6,6 +6,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Lead Sheet Player & Editor — Estilo iReal Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Music&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 
@@ -17,7 +20,12 @@
     <section id="authView" class="auth-view" aria-label="Autenticação">
       <div class="auth-card">
         <div class="auth-brand">
-          <span class="auth-logo" aria-hidden="true">𝄞</span>
+          <span class="auth-logo" aria-hidden="true">
+            <svg class="music-icon music-icon-clef" viewBox="0 0 32 48" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M 18 28.5 C 14.8 29.2 13.4 26.2 15.2 23.6 C 17.4 20.6 22.8 21.8 23.4 26.8 C 24 31.8 18.8 35.4 13.6 33.4 C 8.4 31.4 7.4 24.4 12.2 19.2 C 16.8 14.2 21.4 10.6 20.6 5.6 C 20.1 2.8 17 2.8 16.5 6.4 L 16.5 39.2 C 16.5 43.2 13.5 45.2 10.6 43.8 C 9.1 43.1 8.8 41.2 10.1 40.3" />
+              <circle cx="10.8" cy="41.4" r="1.7" fill="currentColor" stroke="none" />
+            </svg>
+          </span>
           <h1 class="auth-title">Cifras em Grade</h1>
           <p class="auth-subtitle">Caderno de cifras, metrônomo e setlists</p>
         </div>
@@ -141,7 +149,12 @@
       <div id="homeSongsPanel" class="home-panel">
         <div class="home-filters-row">
           <div class="home-search-wrap">
-            <span class="home-search-icon" aria-hidden="true">⌕</span>
+            <span class="home-search-icon" aria-hidden="true">
+              <svg class="ui-icon-search" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                <circle cx="8.8" cy="8.8" r="5.3" />
+                <path d="M 12.8 12.8 L 16.8 16.8" />
+              </svg>
+            </span>
             <input id="homeSearchInput" type="search" placeholder="Buscar nas minhas cifras"
               aria-label="Buscar nas minhas cifras">
           </div>
@@ -346,9 +359,23 @@
           <span class="palette-label">Sinais:</span>
           <div class="palette-buttons">
             <button type="button" class="btn-symbol" id="btnToggleSegno" data-action="toggle-sign" data-val="segno"
-              title="Marcar/Desmarcar Segno neste compasso">𝄋 Segno</button>
+              title="Marcar/Desmarcar Segno neste compasso">
+              <svg class="music-icon music-icon-segno" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M 15.2 6.8 C 15.2 4.4 9.2 4.2 9.2 7.4 C 9.2 10.6 14.8 12.2 14.8 15.8 C 14.8 19.2 8.8 19.2 8.8 16.4" />
+                <path d="M 5.8 19.2 L 18.2 4.8" />
+                <circle cx="6.2" cy="12" r="1.35" fill="currentColor" stroke="none" />
+                <circle cx="17.8" cy="12" r="1.35" fill="currentColor" stroke="none" />
+              </svg>
+              Segno
+            </button>
             <button type="button" class="btn-symbol" id="btnToggleCoda" data-action="toggle-sign" data-val="coda"
-              title="Marcar/Desmarcar Coda neste compasso">𝄌 Coda</button>
+              title="Marcar/Desmarcar Coda neste compasso">
+              <svg class="music-icon music-icon-coda" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <ellipse cx="12" cy="12" rx="5.4" ry="6.8" />
+                <path d="M 12 2.4 V 21.6 M 3.2 12 H 20.8" />
+              </svg>
+              Coda
+            </button>
             <span class="palette-divider"></span>
             <button type="button" class="btn-symbol" data-action="set-ending" data-val="" title="Sem casa">Sem casa</button>
             <button type="button" class="btn-symbol" data-action="set-ending" data-val="1." title="1ª Casa">1ª casa</button>
