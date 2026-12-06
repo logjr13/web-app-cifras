@@ -45,6 +45,10 @@
             </div>
           </div>
 
+          <div class="auth-forgot-row">
+            <button id="btnForgotPassword" class="auth-link-btn" type="button">Esqueci minha senha</button>
+          </div>
+
           <div id="loginErrorMsg" class="auth-error hidden" role="alert"></div>
 
           <button id="btnLoginSubmit" class="btn btn-accent auth-submit-btn" type="submit">Entrar</button>
@@ -80,6 +84,23 @@
           <button id="btnRegisterSubmit" class="btn btn-accent auth-submit-btn" type="submit">Criar conta</button>
         </form>
 
+        <!-- Formulário de Redefinição de Senha -->
+        <form id="forgotPasswordForm" class="auth-form hidden">
+          <p class="auth-helper-text">
+            Informe o e-mail da sua conta para receber um link de redefinição de senha.
+          </p>
+          <div class="auth-field">
+            <label for="forgotEmailInput">E-mail</label>
+            <input id="forgotEmailInput" type="email" required autocomplete="email" placeholder="seu@email.com">
+          </div>
+
+          <div id="forgotErrorMsg" class="auth-error hidden" role="alert"></div>
+          <div id="forgotSuccessMsg" class="auth-success hidden" role="status"></div>
+
+          <button id="btnForgotSubmit" class="btn btn-accent auth-submit-btn" type="submit">Enviar link de redefinição</button>
+          <button id="btnBackToLogin" class="btn btn-outline auth-submit-btn" type="button">Voltar para o login</button>
+        </form>
+
         <div class="auth-divider"><span>ou</span></div>
 
         <button id="btnGuestLogin" class="btn btn-outline auth-guest-btn" type="button">
@@ -105,6 +126,7 @@
         <div class="home-user-bar">
           <span id="userAvatarBadge" class="user-avatar-badge" aria-hidden="true">U</span>
           <span id="userGreeting" class="user-greeting">Convidado</span>
+          <button id="btnChangePassword" class="btn btn-outline btn-logout hidden" type="button">Alterar senha</button>
           <button id="btnLogout" class="btn btn-outline btn-logout" type="button">Sair</button>
         </div>
       </div>
@@ -498,6 +520,35 @@
         </div>
       </div>
     </footer>
+  </div>
+
+  <!-- Modal: Alterar / Redefinir Senha -->
+  <div id="changePasswordModal" class="auth-modal-backdrop hidden" role="dialog" aria-modal="true"
+    aria-labelledby="changePwdModalTitle">
+    <div class="auth-modal-card">
+      <h2 id="changePwdModalTitle" class="auth-modal-title">Alterar senha</h2>
+      <p id="changePwdModalDesc" class="auth-helper-text">
+        Digite sua nova senha de acesso (mínimo 6 caracteres).
+      </p>
+      <form id="changePasswordForm" class="auth-form">
+        <div class="auth-field">
+          <label for="newPasswordInput">Nova senha</label>
+          <input id="newPasswordInput" type="password" required minlength="6" autocomplete="new-password"
+            placeholder="Mínimo 6 caracteres">
+        </div>
+        <div class="auth-field">
+          <label for="confirmNewPasswordInput">Confirmar nova senha</label>
+          <input id="confirmNewPasswordInput" type="password" required minlength="6" autocomplete="new-password"
+            placeholder="Repita a nova senha">
+        </div>
+        <div id="changePwdErrorMsg" class="auth-error hidden" role="alert"></div>
+        <div id="changePwdSuccessMsg" class="auth-success hidden" role="status"></div>
+        <div class="auth-modal-actions">
+          <button id="btnCancelChangePwd" class="btn btn-outline" type="button">Cancelar</button>
+          <button id="btnSaveNewPwd" class="btn btn-accent" type="submit">Salvar nova senha</button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>

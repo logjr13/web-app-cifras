@@ -557,10 +557,29 @@ const registerErrorMsg = document.getElementById('registerErrorMsg');
 const registerSuccessMsg = document.getElementById('registerSuccessMsg');
 const btnRegisterSubmit = document.getElementById('btnRegisterSubmit');
 const btnGuestLogin = document.getElementById('btnGuestLogin');
+const btnForgotPassword = document.getElementById('btnForgotPassword');
+const forgotPasswordForm = document.getElementById('forgotPasswordForm');
+const forgotEmailInput = document.getElementById('forgotEmailInput');
+const forgotErrorMsg = document.getElementById('forgotErrorMsg');
+const forgotSuccessMsg = document.getElementById('forgotSuccessMsg');
+const btnForgotSubmit = document.getElementById('btnForgotSubmit');
+const btnBackToLogin = document.getElementById('btnBackToLogin');
 
 const userAvatarBadge = document.getElementById('userAvatarBadge');
 const userGreeting = document.getElementById('userGreeting');
+const btnChangePassword = document.getElementById('btnChangePassword');
 const btnLogout = document.getElementById('btnLogout');
+
+const changePasswordModal = document.getElementById('changePasswordModal');
+const changePwdModalTitle = document.getElementById('changePwdModalTitle');
+const changePwdModalDesc = document.getElementById('changePwdModalDesc');
+const changePasswordForm = document.getElementById('changePasswordForm');
+const newPasswordInput = document.getElementById('newPasswordInput');
+const confirmNewPasswordInput = document.getElementById('confirmNewPasswordInput');
+const changePwdErrorMsg = document.getElementById('changePwdErrorMsg');
+const changePwdSuccessMsg = document.getElementById('changePwdSuccessMsg');
+const btnCancelChangePwd = document.getElementById('btnCancelChangePwd');
+const btnSaveNewPwd = document.getElementById('btnSaveNewPwd');
 
 // Página Inicial (Minhas cifras & Setlists)
 const homeView = document.getElementById('homeView');
@@ -1098,6 +1117,7 @@ function updateAccessUI() {
 
   btnHomeNewSong.classList.toggle('hidden', guest || !isSongsTab);
   btnHomeNewSetlist.classList.toggle('hidden', guest || isSongsTab);
+  btnChangePassword.classList.toggle('hidden', guest);
   if (guest) setlistCreateBox.classList.add('hidden');
 
   btnNewSong.classList.toggle('hidden', guest);
@@ -2557,6 +2577,15 @@ setlistQuickCreateForm.addEventListener('submit', async (e) => {
 // ----------------------------------------------------------------------------
 // 12. SISTEMA DE AUTENTICAÇÃO (SUPABASE AUTH + MODO CONVIDADO)
 // ----------------------------------------------------------------------------
+let appInitialized = false;
+let isPasswordRecoveryPending = false;
+
+function getAuthRedirectUrl() {
+  return window.location.protocol.startsWith('http')
+    ? `${window.location.origin}${window.location.pathname}`
+    : undefined;
+}
+
 function showAuthMessage(el, msg) {
   if (!msg) {
     el.textContent = '';
@@ -2567,15 +2596,47 @@ function showAuthMessage(el, msg) {
   }
 }
 
+function openChangePasswordModal(isRecovery = false) {
+  if (isGuestUser()) return;
+  changePwdModalTitle.textContent = isRecovery ? 'Definir nova senha' : 'Alterar senha';
+  changePwdModalDesc.textContent = isRecovery
+    ? 'Link de recuperação confirmado. Digite sua nova senha abaixo (mínimo 6 caracteres).'
+    : 'Digite sua nova senha de acesso (mínimo 6 caracteres).';
+  newPasswordInput.value = '';
+  confirmNewPasswordInput.value = '';
+  showAuthMessage(changePwdErrorMsg, '');
+  showAuthMessage(changePwdSuccessMsg, '');
+  btnSaveNewPwd.disabled = false;
+  btnSaveNewPwd.textContent = 'Salvar nova senha';
+  changePasswordModal.classList.remove('hidden');
+  setTimeout(() => newPasswordInput.focus(), 40);
+}
+
+function closeChangePasswordModal() {
+  changePasswordModal.classList.add('hidden');
+  newPasswordInput.value = '';
+  confirmNewPasswordInput.value = '';
+  showAuthMessage(changePwdErrorMsg, '');
+  showAuthMessage(changePwdSuccessMsg, '');
+}
+
 function switchAuthTab(mode) {
   const isLogin = mode === 'login';
+  const isRegister = mode === 'register';
+  const isForgot = mode === 'forgot';
   tabAuthLogin.classList.toggle('active', isLogin);
-  tabAuthRegister.classList.toggle('active', !isLogin);
+  tabAuthRegister.classList.toggle('active', isRegister);
   loginForm.classList.toggle('hidden', !isLogin);
-  registerForm.classList.toggle('hidden', isLogin);
+  registerForm.classList.toggle('hidden', !isRegister);
+  forgotPasswordForm.classList.toggle('hidden', !isForgot);
   showAuthMessage(loginErrorMsg, '');
   showAuthMessage(registerErrorMsg, '');
   showAuthMessage(registerSuccessMsg, '');
+  showAuthMessage(forgotErrorMsg, '');
+  showAuthMessage(forgotSuccessMsg, '');
+  if (isForgot && loginEmailInput.value.trim()) {
+    forgotEmailInput.value = loginEmailInput.value.trim();
+  }
 }
 
 function showAuthView() {
@@ -2583,6 +2644,7 @@ function showAuthView() {
   if (isEditMode) exitEditMode();
   closeYoutubePlayer();
   closeSetlistPopover();
+  closeChangePasswordModal();
 
   authView.classList.remove('hidden');
   homeView.classList.add('hidden');
@@ -2593,9 +2655,7 @@ function showAuthView() {
   loginPasswordInput.value = '';
   regPasswordInput.value = '';
   regConfirmInput.value = '';
-  showAuthMessage(loginErrorMsg, '');
-  showAuthMessage(registerErrorMsg, '');
-  showAuthMessage(registerSuccessMsg, '');
+  forgotEmailInput.value = '';
   switchAuthTab('login');
 }
 
@@ -2710,9 +2770,7 @@ registerForm.addEventListener('submit', async (e) => {
   btnRegisterSubmit.disabled = true;
   btnRegisterSubmit.textContent = 'Criando...';
 
-  const redirectTo = window.location.protocol.startsWith('http')
-    ? `${window.location.origin}${window.location.pathname}`
-    : undefined;
+  const redirectTo = getAuthRedirectUrl();
 
   const { data, error } = await supabaseClient.auth.signUp({
     email,
@@ -2743,6 +2801,101 @@ registerForm.addEventListener('submit', async (e) => {
   }
 });
 
+btnForgotPassword.addEventListener('click', () => {
+  switchAuthTab('forgot');
+  setTimeout(() => forgotEmailInput.focus(), 40);
+});
+
+btnBackToLogin.addEventListener('click', () => {
+  switchAuthTab('login');
+});
+
+forgotPasswordForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  showAuthMessage(forgotErrorMsg, '');
+  showAuthMessage(forgotSuccessMsg, '');
+
+  const email = forgotEmailInput.value.trim().toLowerCase();
+  if (!email) {
+    showAuthMessage(forgotErrorMsg, 'Informe o e-mail da sua conta.');
+    return;
+  }
+
+  btnForgotSubmit.disabled = true;
+  btnForgotSubmit.textContent = 'Enviando...';
+
+  const redirectTo = getAuthRedirectUrl();
+  const { error } = await supabaseClient.auth.resetPasswordForEmail(
+    email,
+    redirectTo ? { redirectTo } : undefined
+  );
+
+  btnForgotSubmit.disabled = false;
+  btnForgotSubmit.textContent = 'Enviar link de redefinição';
+
+  if (error) {
+    showAuthMessage(forgotErrorMsg, error.message || 'Erro ao enviar e-mail de redefinição.');
+    return;
+  }
+
+  showAuthMessage(
+    forgotSuccessMsg,
+    'Se o e-mail estiver cadastrado, enviamos um link para você redefinir sua senha (verifique também o spam).'
+  );
+});
+
+btnChangePassword.addEventListener('click', () => {
+  openChangePasswordModal(false);
+});
+
+btnCancelChangePwd.addEventListener('click', closeChangePasswordModal);
+
+changePasswordModal.addEventListener('click', (e) => {
+  if (e.target === changePasswordModal) {
+    closeChangePasswordModal();
+  }
+});
+
+changePasswordForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  showAuthMessage(changePwdErrorMsg, '');
+  showAuthMessage(changePwdSuccessMsg, '');
+
+  const newPassword = newPasswordInput.value;
+  const confirmPwd = confirmNewPasswordInput.value;
+
+  if (newPassword.length < 6) {
+    showAuthMessage(changePwdErrorMsg, 'A nova senha deve ter pelo menos 6 caracteres.');
+    return;
+  }
+  if (newPassword !== confirmPwd) {
+    showAuthMessage(changePwdErrorMsg, 'As senhas não coincidem.');
+    confirmNewPasswordInput.focus();
+    return;
+  }
+
+  btnSaveNewPwd.disabled = true;
+  btnSaveNewPwd.textContent = 'Salvando...';
+
+  const { error } = await supabaseClient.auth.updateUser({ password: newPassword });
+
+  btnSaveNewPwd.disabled = false;
+  btnSaveNewPwd.textContent = 'Salvar nova senha';
+
+  if (error) {
+    showAuthMessage(changePwdErrorMsg, error.message || 'Não foi possível alterar a senha.');
+    return;
+  }
+
+  isPasswordRecoveryPending = false;
+  showAuthMessage(changePwdSuccessMsg, 'Senha alterada com sucesso!');
+  newPasswordInput.value = '';
+  confirmNewPasswordInput.value = '';
+  setTimeout(() => {
+    closeChangePasswordModal();
+  }, 1100);
+});
+
 btnGuestLogin.addEventListener('click', async () => {
   btnGuestLogin.disabled = true;
   await supabaseClient.auth.signOut();
@@ -2752,14 +2905,30 @@ btnGuestLogin.addEventListener('click', async () => {
 
 btnLogout.addEventListener('click', logoutUser);
 
+supabaseClient.auth.onAuthStateChange(async (event, session) => {
+  if (event === 'PASSWORD_RECOVERY') {
+    isPasswordRecoveryPending = true;
+    if (appInitialized && session && session.user) {
+      if (!currentUser || currentUser.isGuest || currentUser.id !== session.user.id) {
+        await enterWithUser(mapSupabaseAuthUser(session.user));
+      }
+      openChangePasswordModal(true);
+    }
+  }
+});
+
 // Inicialização: verifica sessão ativa no Supabase Auth
 async function initApp() {
   const { data, error } = await supabaseClient.auth.getSession();
   if (!error && data && data.session && data.session.user) {
     await enterWithUser(mapSupabaseAuthUser(data.session.user));
+    if (isPasswordRecoveryPending) {
+      openChangePasswordModal(true);
+    }
   } else {
     showAuthView();
   }
+  appInitialized = true;
 }
 
 initApp();
