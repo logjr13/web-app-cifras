@@ -674,7 +674,7 @@ function changeTranspose(delta) {
   if (nextOffset > 11) nextOffset -= 12;
   if (nextOffset < -11) nextOffset += 12;
   currentSong.transposeOffset = nextOffset;
-  saveSongsToStorage();
+  if (!isGuestUser()) saveSongsToStorage();
   updateHeaderDisplay();
   updateTransposeUI();
   renderChordGrid();
@@ -682,7 +682,7 @@ function changeTranspose(delta) {
 
 function resetTranspose() {
   currentSong.transposeOffset = 0;
-  saveSongsToStorage();
+  if (!isGuestUser()) saveSongsToStorage();
   updateHeaderDisplay();
   updateTransposeUI();
   renderChordGrid();
@@ -939,7 +939,27 @@ function handleSelectMeasure(index) {
 // ----------------------------------------------------------------------------
 // 5. CONTROLE DO MODO EDIÇÃO INLINE & INSPETOR DE SINAIS
 // ----------------------------------------------------------------------------
+function isGuestUser() {
+  return Boolean(currentUser && currentUser.isGuest);
+}
+
+function updateGuestAccessUI() {
+  const guest = isGuestUser();
+  const isSongsTab = homeActiveTab === 'songs';
+
+  btnHomeNewSong.classList.toggle('hidden', guest || !isSongsTab);
+  btnHomeNewSetlist.classList.toggle('hidden', guest || isSongsTab);
+  if (guest) setlistCreateBox.classList.add('hidden');
+
+  btnNewSong.classList.toggle('hidden', guest);
+  btnEditMode.classList.toggle('hidden', guest);
+  btnDeleteSong.classList.toggle('hidden', guest);
+  setlistPickerWrap.classList.toggle('hidden', guest || isEditMode);
+  youtubeForm.classList.toggle('hidden', guest);
+}
+
 function enterEditMode(focusTitle = false) {
+  if (isGuestUser()) return;
   if (isPlaying) stopPlayback(false);
 
   isEditMode = true;
@@ -1068,6 +1088,7 @@ function createBlankMeasure() {
 }
 
 function insertMeasureRelative(offset) {
+  if (isGuestUser()) return;
   const targetIdx = Math.max(0, editSelectedMeasureIndex + offset);
   currentSong.measures.splice(targetIdx, 0, createBlankMeasure());
   editSelectedMeasureIndex = targetIdx;
@@ -1076,6 +1097,7 @@ function insertMeasureRelative(offset) {
 }
 
 function duplicateSelectedMeasure() {
+  if (isGuestUser()) return;
   const copy = { ...normalizeMeasure(currentSong.measures[editSelectedMeasureIndex]) };
   copy.section = '';
   const targetIdx = editSelectedMeasureIndex + 1;
@@ -1086,6 +1108,7 @@ function duplicateSelectedMeasure() {
 }
 
 function removeSelectedMeasureInline() {
+  if (isGuestUser()) return;
   if (currentSong.measures.length <= 1) {
     alert('A cifra deve ter pelo menos 1 compasso.');
     return;
@@ -1099,6 +1122,7 @@ function removeSelectedMeasureInline() {
 }
 
 function createNewSongInline() {
+  if (isGuestUser()) return;
   if (isPlaying) stopPlayback(false);
 
   const newSong = {
@@ -1123,6 +1147,7 @@ function createNewSongInline() {
 }
 
 function deleteSongById(songId, stayOnHome = false) {
+  if (isGuestUser()) return;
   if (songsLibrary.length <= 1) {
     alert('Não é possível excluir a única música existente.');
     return;
@@ -1210,6 +1235,7 @@ document.querySelectorAll('.btn-symbol').forEach((btn) => {
 });
 
 function applyQuickText() {
+  if (isGuestUser()) return;
   const raw = quickTextInput.value.trim();
   if (!raw) return;
 
@@ -1756,7 +1782,9 @@ function renderYoutubeList() {
 
     card.appendChild(thumbWrap);
     card.appendChild(info);
-    card.appendChild(removeBtn);
+    if (!isGuestUser()) {
+      card.appendChild(removeBtn);
+    }
 
     card.addEventListener('click', () => openYoutubePlayer(item));
     youtubeList.appendChild(card);
@@ -1765,6 +1793,7 @@ function renderYoutubeList() {
 
 youtubeForm.addEventListener('submit', async (e) => {
   e.preventDefault();
+  if (isGuestUser()) return;
   showYoutubeError('');
 
   const rawUrl = ytUrlInput.value.trim();
@@ -1846,6 +1875,7 @@ function showHomeView() {
   controlsBar.classList.add('hidden');
   document.body.classList.add('is-home');
 
+  updateGuestAccessUI();
   renderHomeSongsList();
   renderSetlists();
 }
@@ -1858,7 +1888,8 @@ function openSongView(songId, startInEditMode = false) {
   document.body.classList.remove('is-home');
 
   loadSong(songId);
-  if (startInEditMode) {
+  updateGuestAccessUI();
+  if (startInEditMode && !isGuestUser()) {
     enterEditMode(false);
   }
 }
@@ -1873,8 +1904,7 @@ function switchHomeTab(tabName) {
   homeSetlistsPanel.classList.toggle('hidden', isSongs);
 
   homeHeading.textContent = isSongs ? 'Minhas cifras' : 'Setlists';
-  btnHomeNewSong.classList.toggle('hidden', !isSongs);
-  btnHomeNewSetlist.classList.toggle('hidden', isSongs);
+  updateGuestAccessUI();
 }
 
 function renderHomeSongsList() {
@@ -1966,8 +1996,10 @@ function renderHomeSongsList() {
     });
 
     actions.appendChild(btnPlayRow);
-    actions.appendChild(btnEditRow);
-    actions.appendChild(btnDelRow);
+    if (!isGuestUser()) {
+      actions.appendChild(btnEditRow);
+      actions.appendChild(btnDelRow);
+    }
 
     right.appendChild(dateSpan);
     right.appendChild(actions);
@@ -2013,7 +2045,9 @@ function renderSetlists() {
     });
 
     header.appendChild(title);
-    header.appendChild(btnDelSetlist);
+    if (!isGuestUser()) {
+      header.appendChild(btnDelSetlist);
+    }
 
     const chipsWrap = document.createElement('div');
     chipsWrap.className = 'setlist-songs-chips';
@@ -2048,7 +2082,9 @@ function renderSetlists() {
         });
 
         chip.appendChild(label);
-        chip.appendChild(delBtn);
+        if (!isGuestUser()) {
+          chip.appendChild(delBtn);
+        }
         chipsWrap.appendChild(chip);
       });
     }
@@ -2083,7 +2119,9 @@ function renderSetlists() {
 
     card.appendChild(header);
     card.appendChild(chipsWrap);
-    card.appendChild(addRow);
+    if (!isGuestUser()) {
+      card.appendChild(addRow);
+    }
     homeSetlistsList.appendChild(card);
   });
 }
@@ -2106,6 +2144,7 @@ document.querySelectorAll('.home-filter-btn').forEach((btn) => {
 });
 
 btnHomeNewSetlist.addEventListener('click', () => {
+  if (isGuestUser()) return;
   setlistCreateBox.classList.remove('hidden');
   setlistNameInput.value = '';
   setlistNameInput.focus();
@@ -2116,6 +2155,7 @@ btnCancelNewSetlist.addEventListener('click', () => {
 });
 
 btnSaveNewSetlist.addEventListener('click', () => {
+  if (isGuestUser()) return;
   const name = setlistNameInput.value.trim();
   if (!name) return;
   setlistsLibrary.unshift({
@@ -2354,8 +2394,9 @@ function applyUserSession(user, remember = true) {
 
   const displayName = (user.name || 'Convidado').trim();
   userAvatarBadge.textContent = displayName.charAt(0).toUpperCase() || 'C';
-  userGreeting.textContent = user.isGuest ? 'Convidado' : `Olá, ${displayName}`;
+  userGreeting.textContent = user.isGuest ? 'Convidado (somente leitura)' : `Olá, ${displayName}`;
 
+  updateGuestAccessUI();
   showHomeView();
 }
 
