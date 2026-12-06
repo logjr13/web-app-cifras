@@ -30,8 +30,8 @@
         <!-- Formulário de Login -->
         <form id="loginForm" class="auth-form">
           <div class="auth-field">
-            <label for="loginEmailInput">E-mail ou usuário</label>
-            <input id="loginEmailInput" type="text" required autocomplete="username"
+            <label for="loginEmailInput">E-mail</label>
+            <input id="loginEmailInput" type="email" required autocomplete="email"
               placeholder="seu@email.com">
           </div>
 
@@ -45,14 +45,9 @@
             </div>
           </div>
 
-          <label class="auth-remember">
-            <input id="loginRememberCheck" type="checkbox" checked>
-            <span>Manter conectado neste navegador</span>
-          </label>
-
           <div id="loginErrorMsg" class="auth-error hidden" role="alert"></div>
 
-          <button class="btn btn-accent auth-submit-btn" type="submit">Entrar</button>
+          <button id="btnLoginSubmit" class="btn btn-accent auth-submit-btn" type="submit">Entrar</button>
         </form>
 
         <!-- Formulário de Cadastro -->
@@ -63,35 +58,36 @@
           </div>
 
           <div class="auth-field">
-            <label for="regEmailInput">E-mail ou usuário</label>
-            <input id="regEmailInput" type="text" required autocomplete="email" placeholder="seu@email.com">
+            <label for="regEmailInput">E-mail</label>
+            <input id="regEmailInput" type="email" required autocomplete="email" placeholder="seu@email.com">
           </div>
 
           <div class="auth-field">
             <label for="regPasswordInput">Senha</label>
-            <input id="regPasswordInput" type="password" required minlength="4" autocomplete="new-password"
-              placeholder="Mínimo 4 caracteres">
+            <input id="regPasswordInput" type="password" required minlength="6" autocomplete="new-password"
+              placeholder="Mínimo 6 caracteres">
           </div>
 
           <div class="auth-field">
             <label for="regConfirmInput">Confirmar senha</label>
-            <input id="regConfirmInput" type="password" required minlength="4" autocomplete="new-password"
+            <input id="regConfirmInput" type="password" required minlength="6" autocomplete="new-password"
               placeholder="Repita a senha">
           </div>
 
           <div id="registerErrorMsg" class="auth-error hidden" role="alert"></div>
+          <div id="registerSuccessMsg" class="auth-success hidden" role="status"></div>
 
-          <button class="btn btn-accent auth-submit-btn" type="submit">Criar conta e entrar</button>
+          <button id="btnRegisterSubmit" class="btn btn-accent auth-submit-btn" type="submit">Criar conta</button>
         </form>
 
         <div class="auth-divider"><span>ou</span></div>
 
         <button id="btnGuestLogin" class="btn btn-outline auth-guest-btn" type="button">
-          Continuar como convidado
+          Continuar como convidado (somente leitura)
         </button>
 
         <p class="auth-footer-note">
-          As contas e cifras ficam salvas localmente neste navegador.
+          Sincronizado na nuvem via Supabase entre todos os seus dispositivos.
         </p>
       </div>
     </section>
@@ -148,6 +144,10 @@
       <div id="homeSetlistsPanel" class="home-panel hidden">
         <div id="setlistCreateBox" class="setlist-create-box hidden">
           <input id="setlistNameInput" type="text" placeholder="Nome do setlist (ex: Culto Domingo, Show Sexta)">
+          <select id="setlistVisibilitySelect" aria-label="Visibilidade do setlist">
+            <option value="private">Privado</option>
+            <option value="public">Público</option>
+          </select>
           <button id="btnSaveNewSetlist" class="btn btn-primary" type="button">Criar</button>
           <button id="btnCancelNewSetlist" class="btn btn-outline" type="button">Cancelar</button>
         </div>
@@ -210,6 +210,13 @@
             <label for="inlineBpmInput">BPM</label>
             <input id="inlineBpmInput" type="number" min="40" max="240" value="120">
           </div>
+          <div class="inline-field flex-1">
+            <label for="inlineVisibilitySelect">Visibilidade</label>
+            <select id="inlineVisibilitySelect" aria-label="Visibilidade da cifra">
+              <option value="private">Privada</option>
+              <option value="public">Pública</option>
+            </select>
+          </div>
         </div>
       </div>
 
@@ -233,6 +240,10 @@
             <form id="setlistQuickCreateForm" class="setlist-popover-create">
               <input id="setlistQuickNameInput" type="text" placeholder="Novo setlist..."
                 aria-label="Nome do novo setlist">
+              <select id="setlistQuickVisSelect" aria-label="Visibilidade do novo setlist">
+                <option value="private">Privado</option>
+                <option value="public">Público</option>
+              </select>
               <button class="btn-small" type="submit">+ Criar</button>
             </form>
           </div>
@@ -489,6 +500,7 @@
     </footer>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="script.js"></script>
 </body>
 

@@ -247,6 +247,16 @@ body.is-home {
   font-weight: 600;
 }
 
+.auth-success {
+  background: #e3efe9;
+  border: 1px solid #bfd9cd;
+  color: #215742;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
 .auth-submit-btn {
   width: 100%;
   padding: 10px 14px;
@@ -540,14 +550,94 @@ body.is-home {
   padding: 12px 14px;
 }
 
-.setlist-create-box input {
-  flex: 1;
-  min-width: 200px;
+.setlist-create-box input,
+.setlist-create-box select {
   background: var(--bg-app);
   border: 1px solid var(--border-strong);
   border-radius: 8px;
   padding: 8px 10px;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
+  color: var(--text-primary);
+}
+
+.setlist-create-box input {
+  flex: 1;
+  min-width: 200px;
+}
+
+/* Badges de Visibilidade e Convites */
+.vis-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-app);
+  color: var(--text-secondary);
+}
+
+.vis-badge.vis-public {
+  background: #e3efe9;
+  border-color: #bfd9cd;
+  color: #215742;
+}
+
+.vis-badge.vis-private {
+  background: var(--bg-surface-subtle);
+  border-color: var(--border-strong);
+  color: var(--text-secondary);
+}
+
+.vis-badge.vis-shared {
+  background: var(--bg-selected);
+  border-color: var(--border-selected);
+  color: #35586e;
+}
+
+.setlist-card-title-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.setlist-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.setlist-invites-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-subtle);
+}
+
+.setlist-invites-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.setlist-invite-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.setlist-invite-row input {
+  flex: 1;
+  min-width: 180px;
+  max-width: 280px;
+  background: var(--bg-app);
+  border: 1px solid var(--border-subtle);
+  border-radius: 7px;
+  padding: 6px 9px;
+  font-size: 0.82rem;
   color: var(--text-primary);
 }
 
@@ -770,7 +860,8 @@ body.is-home {
   text-transform: uppercase;
 }
 
-.inline-field input {
+.inline-field input,
+.inline-field select {
   background: var(--bg-app);
   border: 1px solid var(--border-strong);
   border-radius: 8px;
@@ -780,7 +871,8 @@ body.is-home {
   font-weight: 600;
 }
 
-.inline-field input:focus {
+.inline-field input:focus,
+.inline-field select:focus {
   outline: 2px solid var(--border-selected);
 }
 
@@ -950,15 +1042,19 @@ body.is-home {
   border-top: 1px solid var(--border-subtle);
 }
 
-.setlist-popover-create input {
-  flex: 1;
-  min-width: 0;
+.setlist-popover-create input,
+.setlist-popover-create select {
   background: var(--bg-app);
   border: 1px solid var(--border-subtle);
   border-radius: 7px;
-  padding: 6px 8px;
-  font-size: 0.82rem;
+  padding: 6px 7px;
+  font-size: 0.78rem;
   color: var(--text-primary);
+}
+
+.setlist-popover-create input {
+  flex: 1;
+  min-width: 0;
 }
 
 .setlist-popover-create input:focus {
